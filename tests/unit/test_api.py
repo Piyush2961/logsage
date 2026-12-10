@@ -350,3 +350,24 @@ def test_cli_serve_warns_on_public_bind(monkeypatch: pytest.MonkeyPatch) -> None
     assert res.exit_code == 0, res.output
     assert "LOGSAGE_API_TOKEN" in res.output
     assert calls == [{"factory": True, "host": "0.0.0.0", "port": 9001, "reload": False}]
+
+
+def test_search(client: TestClient) -> None:
+    res = client.get("/search", params={"q": "redis connection refused", "k": 3})
+    assert res.status_code == 200
+    hits = res.json()
+    assert len(hits) == 3 and all(h["incident"]["incident_id"] for h in hits)
+    bm25 = client.get("/search", params={"q": "NullPointerException", "k": 1, "mode": "bm25"})
+    assert bm25.json()[0]["vector_rank"] is None
+
+
+@pytest.mark.parametrize(
+    "params", [{}, {"q": ""}, {"q": "x", "k": 0}, {"q": "x", "k": 21}, {"q": "x", "mode": "magic"}]
+)
+def test_search_validation(client: TestClient, params: dict[str, Any]) -> None:
+    assert client.get("/search", params=params).status_code == 422
+
+
+def test_search_without_knowledge_base(tmp_path: Path) -> None:
+    with Env(tmp_path, retrieval=False).client() as c:
+        assert c.get("/search", params={"q": "redis"}).status_code == 503

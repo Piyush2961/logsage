@@ -20,10 +20,11 @@ from logsage.models import (
     FeedbackRecord,
     FeedbackResponse,
     Incident,
+    SimilarFailure,
     TriageRecord,
     TriageRequest,
 )
-from logsage.retrieval.hybrid import HybridRetriever
+from logsage.retrieval.hybrid import HybridRetriever, Mode
 from logsage.storage.repository import Repository
 
 log = logging.getLogger("logsage.service")
@@ -123,6 +124,17 @@ class LogSageService:
         if self.retriever is None:
             raise KnowledgeBaseUnavailableError("knowledge base is not available")
         return self.retriever.store.all()
+
+    def search(self, query: str, k: int, mode: Mode = "hybrid") -> list[SimilarFailure]:
+        """Known incidents similar to ``query`` (shared by the REST API and the MCP server)."""
+        if self.retriever is None:
+            raise KnowledgeBaseUnavailableError("knowledge base is not available")
+        return [
+            SimilarFailure(
+                incident=h.incident, score=h.score, vector_rank=h.vector_rank, bm25_rank=h.bm25_rank
+            )
+            for h in self.retriever.search(query, k, mode=mode)
+        ]
 
 
 async def build_service(settings: Settings, *, memory_fallback: bool = False) -> LogSageService:

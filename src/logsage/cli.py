@@ -538,3 +538,27 @@ def mcp() -> None:
 
 if __name__ == "__main__":
     app()
+
+
+@app.command()
+def dashboard(
+    api: Annotated[str, typer.Option(help="LogSage REST API URL.")] = "http://127.0.0.1:8000",
+    port: Annotated[int, typer.Option(help="Dashboard port.")] = 8501,
+    host: Annotated[str, typer.Option(help="Bind address.")] = "127.0.0.1",
+) -> None:
+    """Open the Streamlit dashboard (needs the `dashboard` dependency group and a running API)."""
+    import importlib.util
+    import os
+    import subprocess
+    import sys
+
+    if importlib.util.find_spec("streamlit") is None:
+        raise _fail("streamlit is not installed: run `uv sync --group dashboard`")
+    script = Path(__file__).parent / "dashboard" / "app.py"
+    cmd = [
+        sys.executable, "-m", "streamlit", "run", str(script),
+        "--server.address", host, "--server.port", str(port),
+        "--browser.gatherUsageStats", "false",
+    ]  # fmt: skip
+    env = {**os.environ, "LOGSAGE_DASHBOARD_API_URL": api}
+    raise typer.Exit(subprocess.call(cmd, env=env))

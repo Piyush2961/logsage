@@ -25,9 +25,11 @@ from logsage.models import (
     Feedback,
     FeedbackResponse,
     Incident,
+    SimilarFailure,
     TriageRecord,
     TriageRequest,
 )
+from logsage.retrieval.hybrid import Mode
 from logsage.service import (
     KnowledgeBaseUnavailableError,
     LogSageService,
@@ -152,5 +154,14 @@ def create_app(service: LogSageService | None = None, settings: Settings | None 
         if category is not None:
             found = [i for i in found if i.category == category]
         return found[:limit]
+
+    @app.get("/search", dependencies=auth)
+    async def search(
+        svc: Svc,
+        q: Annotated[str, Query(min_length=1, max_length=20_000)],
+        k: Annotated[int, Query(gt=0, le=20)] = 5,
+        mode: Mode = "hybrid",
+    ) -> list[SimilarFailure]:
+        return svc.search(q, k, mode)
 
     return app

@@ -16,11 +16,15 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 WORKDIR /app
 
+# Extra dependency groups, e.g. `--build-arg UV_GROUPS="--group dashboard"` (see docker-compose.yml).
+# Default groups (dev, dashboard) are never installed implicitly.
+ARG UV_GROUPS=""
+
 # Dependencies first (cached unless the lock file changes), then the project itself.
 COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN uv sync --frozen --no-default-groups $UV_GROUPS --no-install-project
 COPY src ./src
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --no-default-groups $UV_GROUPS
 COPY data/sample_logs ./data/sample_logs
 COPY docker/entrypoint.sh /usr/local/bin/logsage-entrypoint
 
@@ -29,7 +33,7 @@ RUN useradd --create-home --uid 10001 logsage \
     && chown -R logsage /app/.chroma
 USER logsage
 
-EXPOSE 8000
+EXPOSE 8000 8501
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"
 

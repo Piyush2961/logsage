@@ -29,6 +29,11 @@ dependencies = [
 logsage = "logsage.cli:app"
 
 [dependency-groups]
+# Optional Streamlit UI over the REST API (`logsage dashboard`). Installed by default for
+# development so mypy checks it; the runtime Docker image leaves it out.
+dashboard = [
+    "streamlit>=1.68.0",
+]
 dev = [
     "pytest>=8.2",
     "pytest-asyncio>=0.23",
@@ -44,6 +49,9 @@ export = [
     "torch>=2.15.0",
     "transformers>=5.27.0",
 ]
+
+[tool.uv]
+default-groups = ["dev", "dashboard"]
 
 [build-system]
 requires = ["hatchling"]

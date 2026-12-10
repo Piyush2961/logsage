@@ -181,18 +181,10 @@ def create_server(
         if not 1 <= k <= 20:
             raise ToolError("k must be between 1 and 20")
         svc = await service()
-        if svc.retriever is None:
-            raise _tool_error(KnowledgeBaseUnavailableError("knowledge base is not available"))
-        hits = svc.retriever.search(query, k, mode=mode)
-        return [
-            SimilarFailure(
-                incident=h.incident,
-                score=h.score,
-                vector_rank=h.vector_rank,
-                bm25_rank=h.bm25_rank,
-            )
-            for h in hits
-        ]
+        try:
+            return svc.search(query, k, mode)
+        except _EXPECTED as exc:
+            raise _tool_error(exc) from exc
 
     @mcp.tool(annotations=READ_ONLY)
     async def get_run_log_excerpt(log_path: str) -> LogExcerpt:

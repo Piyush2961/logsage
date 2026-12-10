@@ -3,14 +3,28 @@
 GenAI CI-failure triage agent: reads failed CI/automation logs, retrieves similar past
 failures with hybrid RAG (ONNX MiniLM embeddings + BM25, fused with RRF), and asks Claude to
 classify the failure, explain the root cause and suggest a fix. Exposed as a CLI, a FastAPI
-service and an MCP server (Claude Desktop / Claude Code / Cursor).
+service, an MCP server (Claude Desktop / Claude Code / Cursor) and a Streamlit dashboard.
 
-> Status: **Phase 9**: CI integrations (failed Jenkins builds, GitHub Actions runs and
-> Orchestrix runs are fetched and triaged automatically), Docker image + compose, GitHub
-> Actions CI. Built on the evaluation harness, the MCP server for Claude Desktop, Claude Code
-> and Cursor, the REST API with triage history and a feedback loop in MongoDB, Claude triage
-> with guardrails, hybrid retrieval (ChromaDB + BM25 + RRF), local ONNX embeddings and log
-> extraction.
+> Status: **all 10 phases built.** Log extraction, local ONNX embeddings, hybrid retrieval
+> (ChromaDB + BM25 + RRF), Claude triage with guardrails, a REST API with triage history and
+> a feedback loop in MongoDB, the MCP server, an evaluation harness, CI integrations (Jenkins,
+> GitHub Actions, Orchestrix), Docker + compose, GitHub Actions CI and a dashboard.
+> **Still open:** the hand-labeled eval set and its results table (see *Evaluation*), which
+> need a human labeler and an Anthropic API key.
+
+![LogSage dashboard: recent failures by category](docs/dashboard.png)
+
+## What has been verified
+
+| Path | How |
+|---|---|
+| Unit suite (355 tests, LLM always mocked; 5 live tests skip without credentials) | `uv run pytest`, also in GitHub Actions on every push |
+| REST API, feedback loop, MCP over stdio | Docker compose stack (API + Mongo); MCP via `docker run -i` |
+| Dashboard | compose stack; screenshot above; headless Streamlit tests in `tests/unit/test_dashboard.py` |
+| Jenkins source + `--store` | a stub Jenkins (`consoleText`) and a real MongoDB |
+| GitHub Actions source | a real failed workflow run of this repo, via the GitHub API |
+| Orchestrix source | a real Orchestrix controller + worker running a failing suite |
+| Live Claude calls | **not yet**: `uv run pytest -m integration` once `ANTHROPIC_API_KEY` is set |
 
 ## Quick start
 
@@ -49,7 +63,10 @@ uv run logsage triage --source jenkins --run 1300 --job nightly --out triage.jso
 uv run logsage triage --source github --run 123456789 --repo owner/name
 uv run logsage triage --source orchestrix --run <orchestrix-run-id>
 
-# Docker: API + Mongo (mounts ./models for retrieval)
+# dashboard (Streamlit) on top of the running API
+uv run logsage dashboard                                    # http://127.0.0.1:8501
+
+# Docker: API + Mongo + dashboard (mounts ./models for retrieval)
 docker compose up -d --build
 
 # MCP server over stdio (normally started by Claude Desktop / Claude Code / Cursor, see below)
@@ -173,6 +190,7 @@ and prints a `TriageReport` (`--json` for the raw report).
 | `GET` | `/triage?since_hours=24&limit=50` | recent triages, newest first |
 | `POST` | `/feedback` | body `{run_id, correct_category, actual_fix?, root_cause?}` → stores the correction |
 | `GET` | `/incidents?category=&limit=` | the knowledge base |
+| `GET` | `/search?q=&k=5&mode=hybrid` | similar past failures (`hybrid`, `vector` or `bm25`) |
 | `GET` | `/health` | storage status and incident count (no auth) |
 
 ```bash
@@ -236,6 +254,27 @@ history, so `GET /triage` and the MCP `list_recent_failures` tool show CI failur
   On start the container seeds the knowledge base (idempotent) into the `chroma` volume.
   Without the model it still triages, just without retrieval. The API is published on
   127.0.0.1 only.
+
+## Dashboard (phase 10)
+
+`logsage dashboard` runs a Streamlit app (`src/logsage/dashboard/`) that talks only to the
+REST API, so it shows whatever the API stores: CLI `--store` runs, CI triages, MCP calls.
+
+- **Recent failures:** run count, share needing a human, cache-hit rate and mean
+  confidence; failures per category; a table of runs. Select a run to read its full report
+  (root cause, evidence lines, suggested fix, similar incidents) and send feedback, which
+  feeds the knowledge base like `POST /feedback`.
+- **Triage a log:** upload or paste a log and triage it through the API.
+- **Knowledge base:** hybrid / vector / BM25 search over past incidents, or browse them by
+  category.
+
+The API URL comes from `--api` (default `http://127.0.0.1:8000`) and the bearer token from
+`LOGSAGE_API_TOKEN`. Streamlit lives in the `dashboard` dependency group, which `uv sync`
+installs by default. The API image leaves it out; compose builds a separate `dashboard` image
+(`UV_GROUPS="--group dashboard"`) and publishes it on 127.0.0.1:8501.
+
+*Demo GIF:* not recorded. It needs a screen recording of a live session; the screenshot above
+is from the compose stack with sample triages.
 
 ## Evaluation (phase 8)
 
@@ -318,7 +357,8 @@ and tell me if we've seen this before."*
 | `ANTHROPIC_API_KEY` | Claude API key (env only, never committed) |
 | `ANTHROPIC_MODEL` | Claude model id, switchable without code changes |
 | `LOGSAGE_MONGO_URL`, `LOGSAGE_MONGO_DB` | triage history + feedback (`memory` = in-process, lost on exit) |
-| `LOGSAGE_API_TOKEN` | optional bearer token for the REST API |
+| `LOGSAGE_API_TOKEN` | optional bearer token for the REST API (the dashboard sends it too) |
+| `LOGSAGE_DASHBOARD_API_URL` | API URL for the dashboard (set by `logsage dashboard --api`) |
 | `LOGSAGE_CONFIDENCE_THRESHOLD` | below this, `needs_human=true` |
 | `LOGSAGE_EMBEDDER_DIR` | exported ONNX model dir (default `models/all-MiniLM-L6-v2`) |
 | `LOGSAGE_CHROMA_DIR`, `LOGSAGE_CHROMA_COLLECTION` | knowledge base location (default `.chroma`, `incidents`) |

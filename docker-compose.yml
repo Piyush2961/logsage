@@ -4,6 +4,7 @@
 #   export ANTHROPIC_API_KEY=sk-ant-...             # optional: cached triages work without it
 #   docker compose up -d --build
 #   curl localhost:8000/health
+#   open http://localhost:8501                      # the dashboard
 #
 # The API is published on 127.0.0.1 only. Set LOGSAGE_API_TOKEN before exposing it further.
 services:
@@ -25,6 +26,25 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
+
+  dashboard:
+    build:
+      context: .
+      args:
+        UV_GROUPS: --group dashboard
+    image: logsage-dashboard:latest
+    # No seeding here: the dashboard only talks to the API.
+    entrypoint: ["logsage"]
+    command: ["dashboard", "--host", "0.0.0.0", "--api", "http://api:8000"]
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      - STREAMLIT_SERVER_HEADLESS=true
+      - LOGSAGE_API_TOKEN
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+    depends_on:
+      - api
 
   mongo:
     image: mongo:8
