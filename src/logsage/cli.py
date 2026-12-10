@@ -347,5 +347,13 @@ def serve(
     uvicorn.run("logsage.api:create_app", factory=True, host=host, port=port, reload=reload)
 
 
+@app.command()
+def mcp() -> None:
+    """Run the MCP server over stdio (for Claude Desktop, Claude Code and Cursor)."""
+    from logsage.mcp_server import main
+
+    main()
+
+
 if __name__ == "__main__":
     app()

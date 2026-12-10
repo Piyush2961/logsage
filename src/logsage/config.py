@@ -64,6 +64,9 @@ class Settings(BaseSettings):
     github_token: SecretStr | None = None
     github_repo: str | None = None  # "owner/name"
 
+    # MCP: log files the server may read (paths outside these are refused). JSON list in env.
+    mcp_log_roots: list[Path] = Field(default_factory=lambda: [Path(".")])
+
     # Safety: tools that write (record_fix, GitHub comments) are off unless enabled.
     enable_write_tools: bool = False
 

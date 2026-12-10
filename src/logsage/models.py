@@ -122,3 +122,38 @@ class FeedbackResponse(BaseModel):
     run_id: str
     stored: bool = True
     incident_id: str | None = None
+
+
+# --- MCP tool results ---------------------------------------------------------------------------
+
+
+class SimilarFailure(BaseModel):
+    incident: Incident
+    score: float
+    vector_rank: int | None = None
+    bm25_rank: int | None = None
+
+
+class ErrorBlockView(BaseModel):
+    kind: str
+    signature: str
+    text: str
+
+
+class LogExcerpt(BaseModel):
+    """A log reduced to its error blocks."""
+
+    primary_signature: str
+    raw_lines: int
+    clean_lines: int
+    blocks: list[ErrorBlockView]
+
+
+class RecentFailure(BaseModel):
+    run_id: str
+    source: Source
+    category: Category
+    confidence: float
+    needs_human: bool
+    summary: str
+    created_at: datetime

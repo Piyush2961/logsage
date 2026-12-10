@@ -18,10 +18,11 @@ dependencies = [
     "fastapi>=0.166.0",
     "uvicorn>=0.56.0",
     "pymongo>=4.20.2",
+    "mcp>=2.3.0",
 ]
 
-# Heavier deps are added phase by phase (mcp ...)
-# so the early phases stay quick to install.
+# Heavier deps (anthropic, chromadb, fastapi, pymongo, mcp) were added phase by phase
+# as each was first needed.
 
 [project.scripts]
 logsage = "logsage.cli:app"

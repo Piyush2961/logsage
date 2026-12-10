@@ -8,10 +8,12 @@ same signature is answered from the cache, and similar runs retrieve it.
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
+from logsage.config import Settings
 from logsage.llm.triage import TriageService
 from logsage.models import (
     Feedback,
@@ -24,7 +26,10 @@ from logsage.models import (
 from logsage.retrieval.hybrid import HybridRetriever
 from logsage.storage.repository import Repository
 
+log = logging.getLogger("logsage.service")
+
 FEEDBACK_PREFIX = "fb-"
+MEMORY_URL = "memory"
 _SLUG_RE = re.compile(r"[^a-z0-9]+")
 
 
@@ -118,3 +123,47 @@ class LogSageService:
         if self.retriever is None:
             raise KnowledgeBaseUnavailableError("knowledge base is not available")
         return self.retriever.store.all()
+
+
+async def build_service(settings: Settings, *, memory_fallback: bool = False) -> LogSageService:
+    """Wire the real dependencies.
+
+    A missing embedder disables retrieval but not triage. If MongoDB is unreachable,
+    ``memory_fallback`` keeps history in process memory (used by the MCP server); otherwise
+    history calls fail until Mongo is back (the REST API reports 503).
+    """
+    from pymongo.errors import PyMongoError
+
+    from logsage.embeddings.onnx_embedder import EmbedderNotFoundError, load_embedder
+    from logsage.llm.client import ClaudeClient
+    from logsage.retrieval.vector_store import IncidentStore
+    from logsage.storage.mongo import MongoRepository
+    from logsage.storage.repository import InMemoryRepository
+
+    retriever: HybridRetriever | None
+    try:
+        store = IncidentStore.from_settings(settings, load_embedder(settings))
+        retriever = HybridRetriever(store, rrf_k=settings.rrf_k)
+    except EmbedderNotFoundError as exc:
+        log.warning("retrieval disabled: %s", exc)
+        retriever = None
+
+    repo: Repository
+    if settings.mongo_url == MEMORY_URL:
+        repo = InMemoryRepository()
+    else:
+        mongo = MongoRepository.from_settings(settings)
+        try:
+            await mongo.ensure_indexes()
+            repo = mongo
+        except PyMongoError as exc:
+            if memory_fallback:
+                log.warning("MongoDB unavailable (%s); keeping history in memory", exc)
+                await mongo.close()
+                repo = InMemoryRepository()
+            else:
+                log.warning("MongoDB unavailable at startup (%s); history calls will fail", exc)
+                repo = mongo
+
+    triage = TriageService(settings, llm=ClaudeClient(settings), retriever=retriever)
+    return LogSageService(triage=triage, repo=repo, retriever=retriever)

@@ -5,9 +5,10 @@ failures with hybrid RAG (ONNX MiniLM embeddings + BM25, fused with RRF), and as
 classify the failure, explain the root cause and suggest a fix. Exposed as a CLI, a FastAPI
 service and an MCP server (Claude Desktop / Claude Code / Cursor).
 
-> Status: **Phase 6**: REST API (FastAPI) with triage history and feedback in MongoDB; feedback
-> with a confirmed fix becomes a knowledge-base incident. Built on Claude triage with guardrails,
-> hybrid retrieval (ChromaDB + BM25 + RRF), local ONNX embeddings and log extraction.
+> Status: **Phase 7**: MCP server, so Claude Desktop, Claude Code and Cursor can triage logs and
+> search past failures. Built on the REST API with triage history and a feedback loop in MongoDB,
+> Claude triage with guardrails, hybrid retrieval (ChromaDB + BM25 + RRF), local ONNX embeddings
+> and log extraction.
 
 ## Quick start
 
@@ -36,6 +37,9 @@ uv run pytest -m integration                                # live Claude + Mong
 # REST API (history in MongoDB; LOGSAGE_MONGO_URL=memory for a throwaway in-process store)
 docker run -d --rm --name logsage-mongo -p 127.0.0.1:27017:27017 mongo:8
 uv run logsage serve                                        # http://127.0.0.1:8000/docs
+
+# MCP server over stdio (normally started by Claude Desktop / Claude Code / Cursor, see below)
+uv run logsage mcp
 ```
 
 ## Log extraction (phase 2)
@@ -183,6 +187,59 @@ curl -s localhost:8000/feedback -H 'content-type: application/json' \
   elsewhere without a token. Exposed without a token, anyone could spend API credits and
   write incidents.
 
+## MCP server (phase 7)
+
+`logsage mcp` runs an MCP server over stdio, built on the official `mcp` SDK (in mcp 2.x,
+`FastMCP` is called `MCPServer`). It shares the service layer with the REST API.
+
+| Tool | Does |
+|---|---|
+| `triage_log(log_path? \| log_text?, run_id?, source?, use_cache?)` | triages a log file or pasted text, stores and returns the `TriageRecord` |
+| `search_similar_failures(query, k=5, mode="hybrid")` | known incidents similar to an error message (`hybrid`, `vector` or `bm25`) |
+| `get_run_log_excerpt(log_path)` | the extracted error blocks and signature of a log, with no LLM call |
+| `list_recent_failures(since_hours=24, limit=20)` | recent triages, newest first |
+| `get_triage(run_id)` | the full stored report of a run |
+| `record_fix(run_id, category, fix, root_cause?)` | **write tool**, registered only with `LOGSAGE_ENABLE_WRITE_TOOLS=true`; feeds the knowledge base like `POST /feedback` |
+
+- **Read-only by default.** Read tools carry `readOnlyHint`. `record_fix` doesn't exist unless
+  the flag is set, so an agent can't call it by accident.
+- **Log files.** `log_path` must be inside `LOGSAGE_MCP_LOG_ROOTS` (default: the working
+  directory). Relative paths resolve against the first root. Anything outside, including
+  through symlinks, is refused, so a prompt-injected agent can't read `~/.ssh` through the tool.
+- **Storage.** The server uses MongoDB when it is reachable. Otherwise it falls back to an
+  in-process store, so the tools still work, and the fallback is logged to stderr. Logs never
+  go to stdout, which carries the protocol.
+- **Errors** come back as tool errors the agent can read, for example "no Anthropic
+  credentials", "run 'x' has not been triaged yet; call triage_log first" or "knowledge base is
+  not available (export the embedder and run `logsage seed`)".
+
+Register it (replace `/path/to/logsage`; the env vars are optional):
+
+```bash
+# Claude Code
+claude mcp add logsage -e ANTHROPIC_API_KEY=sk-ant-... -- uv --directory /path/to/logsage run logsage mcp
+```
+
+```jsonc
+// Claude Desktop: claude_desktop_config.json; Cursor: .cursor/mcp.json (same shape)
+{
+  "mcpServers": {
+    "logsage": {
+      "command": "uv",
+      "args": ["--directory", "/path/to/logsage", "run", "logsage", "mcp"],
+      "env": {
+        "ANTHROPIC_API_KEY": "sk-ant-...",
+        "LOGSAGE_MCP_LOG_ROOTS": "[\"/path/to/logsage\", \"/path/to/ci-logs\"]"
+      }
+    }
+  }
+}
+```
+
+Desktop apps often start servers with a minimal `PATH`. If `uv` isn't found, use its absolute
+path (`which uv`). Then ask, for example: *"Triage data/sample_logs/04_jenkins_oom_killed_worker.log
+and tell me if we've seen this before."*
+
 ## Configuration
 
 | Env var | Purpose |
@@ -197,7 +254,8 @@ curl -s localhost:8000/feedback -H 'content-type: application/json' \
 | `LOGSAGE_TOP_K`, `LOGSAGE_RRF_K` | results per search (5) and the RRF constant (60) |
 | `LOGSAGE_MAX_PROMPT_TOKENS`, `LOGSAGE_LLM_MAX_RETRIES` | prompt budget (12000) and retries after an invalid report (1) |
 | `LOGSAGE_LLM_EFFORT` | optional `low`…`max` effort; unset uses the model default |
-| `LOGSAGE_ENABLE_WRITE_TOOLS` | opt-in for `record_fix` / GitHub comments |
+| `LOGSAGE_MCP_LOG_ROOTS` | JSON list of folders MCP `log_path` may read from (default `["."]`) |
+| `LOGSAGE_ENABLE_WRITE_TOOLS` | opt-in for the MCP `record_fix` tool (and later GitHub comments) |
 
 See `src/logsage/config.py` for the full list.
 

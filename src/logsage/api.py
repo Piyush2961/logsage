@@ -28,11 +28,14 @@ from logsage.models import (
     TriageRecord,
     TriageRequest,
 )
-from logsage.service import KnowledgeBaseUnavailableError, LogSageService, RunNotFoundError
+from logsage.service import (
+    KnowledgeBaseUnavailableError,
+    LogSageService,
+    RunNotFoundError,
+    build_service,
+)
 
 log = logging.getLogger("logsage.api")
-
-MEMORY_URL = "memory"
 
 
 def get_service(request: Request) -> LogSageService:
@@ -42,39 +45,6 @@ def get_service(request: Request) -> LogSageService:
 
 Svc = Annotated[LogSageService, Depends(get_service)]
 Bearer = Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))]
-
-
-async def build_service(settings: Settings) -> LogSageService:
-    """Wire the real dependencies. A missing embedder disables retrieval but not triage."""
-    from logsage.embeddings.onnx_embedder import EmbedderNotFoundError, load_embedder
-    from logsage.llm.client import ClaudeClient
-    from logsage.llm.triage import TriageService
-    from logsage.retrieval.hybrid import HybridRetriever
-    from logsage.retrieval.vector_store import IncidentStore
-    from logsage.storage.mongo import MongoRepository
-    from logsage.storage.repository import InMemoryRepository, Repository
-
-    retriever: HybridRetriever | None
-    try:
-        store = IncidentStore.from_settings(settings, load_embedder(settings))
-        retriever = HybridRetriever(store, rrf_k=settings.rrf_k)
-    except EmbedderNotFoundError as exc:
-        log.warning("retrieval disabled: %s", exc)
-        retriever = None
-
-    repo: Repository
-    if settings.mongo_url == MEMORY_URL:
-        repo = InMemoryRepository()
-    else:
-        mongo = MongoRepository.from_settings(settings)
-        try:
-            await mongo.ensure_indexes()
-        except PyMongoError as exc:
-            log.warning("MongoDB unavailable at startup (%s); history calls will fail", exc)
-        repo = mongo
-
-    triage = TriageService(settings, llm=ClaudeClient(settings), retriever=retriever)
-    return LogSageService(triage=triage, repo=repo, retriever=retriever)
 
 
 def create_app(service: LogSageService | None = None, settings: Settings | None = None) -> FastAPI:

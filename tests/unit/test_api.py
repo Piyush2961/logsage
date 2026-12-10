@@ -14,14 +14,14 @@ from pymongo.errors import ServerSelectionTimeoutError
 from typer.testing import CliRunner
 
 from logsage import cli
-from logsage.api import build_service, create_app
+from logsage.api import create_app
 from logsage.config import Settings, get_settings
 from logsage.llm.triage import TriageService
 from logsage.models import Incident, TriageRecord
 from logsage.retrieval.hybrid import HybridRetriever
 from logsage.retrieval.knowledge_base import load_seed_incidents
 from logsage.retrieval.vector_store import IncidentStore
-from logsage.service import LogSageService, feedback_incident_id
+from logsage.service import LogSageService, build_service, feedback_incident_id
 from logsage.storage.repository import InMemoryRepository
 from tests.unit.test_retrieval import FakeEmbedder
 from tests.unit.test_triage import REDIS_LOG, SAMPLES, FakeLLM, _call
