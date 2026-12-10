@@ -211,7 +211,10 @@ def test_cli_run_needs_a_remote_source(cli_env: Settings) -> None:
 def test_cli_source_not_configured(cli_env: Settings) -> None:
     res = CliRunner().invoke(cli.app, ["triage", "--source", "orchestrix", "--run", "1"])
     assert res.exit_code == 1 and "LOGSAGE_ORCHESTRIX_URL" in res.output
-    res = CliRunner().invoke(cli.app, ["triage", "--source", "github", "--run", "1"])
+    # GitHub runners set GITHUB_REPOSITORY, which --repo defaults to: unset it here.
+    res = CliRunner().invoke(
+        cli.app, ["triage", "--source", "github", "--run", "1"], env={"GITHUB_REPOSITORY": None}
+    )
     assert res.exit_code == 1 and "--repo" in res.output
 
 
