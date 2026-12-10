@@ -14,9 +14,10 @@ dependencies = [
     "numpy>=1.26",
     "chromadb>=1.5.9",
     "rank-bm25>=0.2.2",
+    "anthropic>=2.19.0",
 ]
 
-# Heavier deps are added phase by phase (anthropic, motor, fastapi, mcp ...)
+# Heavier deps are added phase by phase (motor, fastapi, mcp ...)
 # so the early phases stay quick to install.
 
 [project.scripts]

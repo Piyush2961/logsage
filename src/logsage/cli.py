@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING, Annotated, get_args
 
 import typer
 from rich.console import Console
@@ -18,6 +18,7 @@ from logsage.ingest.extractor import extract as extract_log
 if TYPE_CHECKING:
     from logsage.config import Settings
     from logsage.embeddings.onnx_embedder import OnnxEmbedder
+    from logsage.llm.client import LLMClient
     from logsage.retrieval.hybrid import HybridRetriever
 
 app = typer.Typer(help="LogSage: GenAI CI-failure triage.", no_args_is_help=True)
@@ -202,6 +203,130 @@ def search(
         )
         console.print(f"   {escape(h.incident.signature)}", highlight=False, overflow="ellipsis")
         console.print(f"   [dim]fix: {escape(h.incident.fix)}[/]", highlight=False)
+
+
+def _llm_client(settings: Settings) -> LLMClient:
+    from logsage.llm.client import ClaudeClient
+
+    return ClaudeClient(settings)
+
+
+def _optional_retriever(settings: Settings) -> HybridRetriever | None:
+    """The retriever, or ``None`` (with a warning) when the embedder or the KB is missing."""
+    try:
+        retriever = _retriever(settings)
+    except typer.Exit:
+        console.print("[yellow]warning:[/] continuing without retrieval", highlight=False)
+        return None
+    if retriever.store.count() == 0:
+        console.print(
+            "[yellow]warning:[/] knowledge base is empty (run `logsage seed`); "
+            "continuing without similar incidents",
+            highlight=False,
+        )
+    return retriever
+
+
+def _parse_meta(pairs: list[str]) -> dict[str, str]:
+    meta: dict[str, str] = {}
+    for pair in pairs:
+        key, sep, value = pair.partition("=")
+        if not sep or not key.strip():
+            raise _fail(f"--meta expects key=value, got {pair!r}")
+        meta[key.strip()] = value.strip()
+    return meta
+
+
+@app.command()
+def triage(
+    path: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+    run_id: Annotated[str | None, typer.Option(help="Run id (default: file name).")] = None,
+    source: Annotated[str, typer.Option(help="jenkins, github, orchestrix or file.")] = "file",
+    retrieval: Annotated[str, typer.Option(help="hybrid, vector, bm25 or none.")] = "hybrid",
+    cache: Annotated[
+        bool, typer.Option(help="Reuse the fix of a resolved incident with the same signature.")
+    ] = True,
+    meta: Annotated[
+        list[str] | None, typer.Option(help="Run metadata as key=value (repeatable).")
+    ] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Print the report as JSON.")] = False,
+) -> None:
+    """Triage a failed CI log with Claude, grounded in similar past incidents."""
+    import asyncio
+
+    import anthropic
+
+    from logsage.llm.triage import TriageError, TriageService
+    from logsage.models import Source
+    from logsage.retrieval.hybrid import MODES
+
+    if source not in get_args(Source):
+        raise _fail(f"--source must be one of {', '.join(get_args(Source))}")
+    if retrieval not in (*MODES, "none"):
+        raise _fail(f"--retrieval must be one of {', '.join(MODES)}, none")
+    metadata = _parse_meta(meta or [])
+    settings = get_settings()
+    use_retriever = retrieval != "none" or cache
+    service = TriageService(
+        settings,
+        llm=_llm_client(settings),
+        retriever=_optional_retriever(settings) if use_retriever else None,
+        mode=None if retrieval == "none" else retrieval,  # type: ignore[arg-type]  # checked above
+    )
+    raw = path.read_text(encoding="utf-8", errors="replace")
+    try:
+        outcome = asyncio.run(
+            service.triage(
+                raw,
+                run_id=run_id or path.stem,
+                source=source,  # type: ignore[arg-type]  # checked above
+                metadata=metadata,
+                use_cache=cache,
+            )
+        )
+    except TriageError as exc:
+        raise _fail(str(exc)) from exc
+    except anthropic.AuthenticationError as exc:
+        raise _fail("Anthropic authentication failed; set ANTHROPIC_API_KEY") from exc
+    except anthropic.APIStatusError as exc:
+        raise _fail(f"Anthropic API error {exc.status_code}: {exc.message}") from exc
+    except anthropic.APIConnectionError as exc:
+        raise _fail(f"could not reach the Anthropic API: {exc}") from exc
+    except anthropic.AnthropicError as exc:  # e.g. no credentials configured
+        raise _fail(str(exc)) from exc
+
+    report = outcome.report
+    if as_json:
+        typer.echo(report.model_dump_json(indent=2))
+        return
+    flag = "[red]needs human[/]" if report.needs_human else "[green]auto[/]"
+    console.print(
+        f"[bold]{escape(report.run_id)}[/]  [cyan]{report.category}[/]  "
+        f"confidence {report.confidence:.2f}  {flag}",
+        highlight=False,
+    )
+    console.print(f"[bold]summary:[/] {escape(report.summary)}", highlight=False)
+    console.print(f"[bold]root cause:[/] {escape(report.probable_root_cause)}", highlight=False)
+    console.print(f"[bold]fix:[/] {escape(report.suggested_fix)}", highlight=False)
+    if report.evidence_lines:
+        console.print("[bold]evidence:[/]")
+        for line in report.evidence_lines:
+            console.print(f"  > {escape(line)}", highlight=False, overflow="ellipsis")
+    if report.similar_incidents:
+        console.print(f"[bold]similar:[/] {escape(', '.join(report.similar_incidents))}")
+    if outcome.dropped_evidence:
+        console.print(
+            f"[yellow]dropped {len(outcome.dropped_evidence)} evidence line(s) "
+            "not found in the log[/]"
+        )
+    if outcome.cached:
+        footer = "cached: exact signature match, no LLM call"
+    else:
+        footer = (
+            f"{outcome.model} | {outcome.attempts} attempt(s) | "
+            f"{outcome.input_tokens} in / {outcome.output_tokens} out tokens"
+        )
+    console.print(f"[dim]{escape(footer)} | {outcome.latency_s:.2f}s[/]", highlight=False)
 
 
 if __name__ == "__main__":

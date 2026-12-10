@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -27,7 +28,11 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("ANTHROPIC_MODEL", "LOGSAGE_ANTHROPIC_MODEL"),
     )
     max_prompt_tokens: int = Field(default=12_000, gt=0)
-    llm_max_retries: int = Field(default=1, ge=0)
+    llm_max_retries: int = Field(default=1, ge=0)  # re-asks after an invalid report
+    llm_max_tokens: int = Field(default=16_000, gt=0)
+    llm_timeout_s: float = Field(default=120.0, gt=0)
+    # None = the model's default effort.
+    llm_effort: Literal["low", "medium", "high", "xhigh", "max"] | None = None
 
     # Extraction
     extract_context_lines: int = Field(default=30, ge=0)

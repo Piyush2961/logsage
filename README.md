@@ -5,8 +5,8 @@ failures with hybrid RAG (ONNX MiniLM embeddings + BM25, fused with RRF), and as
 classify the failure, explain the root cause and suggest a fix. Exposed as a CLI, a FastAPI
 service and an MCP server (Claude Desktop / Claude Code / Cursor).
 
-> Status: **Phase 4**: hybrid retrieval (ChromaDB vectors + BM25, fused with RRF) over a seeded
-> knowledge base, on top of local ONNX embeddings, log extraction and error signatures.
+> Status: **Phase 5**: Claude triage with tool-use structured output and guardrails, on top of
+> hybrid retrieval (ChromaDB + BM25 + RRF), local ONNX embeddings and log extraction.
 
 ## Quick start
 
@@ -26,6 +26,11 @@ uv run logsage similarity data/sample_logs/01_*.log data/sample_logs/06_*.log
 uv run logsage seed                      # or: uv run python scripts/seed_knowledge_base.py
 uv run logsage search "redis connection refused"
 uv run logsage search "NullPointerException" --mode bm25 -k 3
+
+# triage (needs ANTHROPIC_API_KEY unless the signature is a cache hit)
+uv run logsage triage data/sample_logs/01_*.log            # cache hit: no LLM call
+uv run logsage triage data/sample_logs/16_*.log --no-cache --meta branch=main --json
+uv run pytest -m integration                                # live Claude tests
 ```
 
 ## Log extraction (phase 2)
@@ -84,7 +89,7 @@ vectors we compute with the ONNX embedder, so it never downloads a model of its 
   memory from Chroma's documents, so Chroma stays the only store.
 - `retrieval/hybrid.py`: takes the top 20 from each and merges them with **Reciprocal Rank
   Fusion**, `score = Σ 1/(60 + rank)`. RRF uses ranks only, so cosine and BM25 scores never
-  need calibrating. `--mode vector|bm25` runs either side alone (used for the phase 7
+  need calibrating. `--mode vector|bm25` runs either side alone (used for the phase 8
   comparison).
 - `logsage seed` turns each sample log into an incident: its primary error block (≤ 40
   lines) and signature from the extractor, plus the label from `manifest.jsonl`. Seeding is
@@ -95,14 +100,44 @@ The two sides find different things. `"NullPointerException"` is an exact token 
 ranks first. `"could not connect to database"` shares almost no tokens with the Mongo
 incident, but vector search ranks it #1. Fusion has a cost too. For that query, BM25
 rewards the generic words "could not" (which match the DNS incident's "Could not find a
-version"), so the hybrid ranking drops Mongo to #3. Phase 7 measures whether hybrid helps
+version"), so the hybrid ranking drops Mongo to #3. Phase 8 measures whether hybrid helps
 overall instead of assuming it does. On the seeded base, `logsage search "redis
 connection refused"` ranks the Redis incident #1 in both lists, and the command takes about
 0.4 s end to end. A model test checks six such queries.
 
 Note: the knowledge base is seeded from the same sample logs used during development. The
-phase 7 eval uses the separately written `data/eval/labeled.jsonl`, so retrieval isn't
+phase 8 eval uses the separately written `data/eval/labeled.jsonl`, so retrieval isn't
 scored against its own seed data.
+
+## LLM triage (phase 5)
+
+`logsage triage LOG` runs extract → signature cache → hybrid retrieval → Claude → guardrails
+and prints a `TriageReport` (`--json` for the raw report).
+
+- **Structured output.** Claude reports through a `submit_triage` tool whose input schema is
+  `TriageReport`'s JSON schema (minus `run_id`, which LogSage fills in), sent with
+  `strict: true`. The brief planned to force the call with `tool_choice={"type": "tool"}`,
+  but current models (Claude Opus 5.5, Sonnet 5.5) reject forced tool choice with a 400. So the
+  request uses `auto` and the prompt names the tool. A reply with no tool call counts as
+  invalid and goes through the retry below. Strict mode doesn't support `minimum`/`maximum`,
+  so pydantic re-checks `0 ≤ confidence ≤ 1`.
+- **Retry with the error.** An invalid report is sent back as an `is_error` tool result with
+  the pydantic error, and the model tries again (`LOGSAGE_LLM_MAX_RETRIES`, default 1).
+- **Evidence grounding.** Every `evidence_lines` entry must appear inside one line of the log
+  (after whitespace normalization). Ungrounded lines trigger a retry. If they survive the last
+  attempt they are dropped and the report is marked `needs_human`.
+- **Other checks.** `similar_incidents` keeps only ids the model was shown. `needs_human` is
+  forced on for `unknown`, for confidence below `LOGSAGE_CONFIDENCE_THRESHOLD`, or when
+  evidence was dropped.
+- **Token budget.** The prompt is kept under `LOGSAGE_MAX_PROMPT_TOKENS` (about 3 chars per
+  token, so the estimate errs high). Incidents are dropped from the bottom of the list first,
+  then the middle of the log is elided.
+- **Signature cache.** If the signature exactly matches a *resolved* incident, its fix is
+  returned with confidence 0.95 and Claude is not called. `--no-cache` turns this off.
+  Unresolved incidents never count as hits. Every seeded sample log is a cache hit for its own
+  incident, so use `--no-cache` to exercise the LLM path on them.
+- `--retrieval none|vector|bm25|hybrid` selects the retrieval setup, which is what the phase 8
+  eval compares.
 
 ## Configuration
 
@@ -115,6 +150,8 @@ scored against its own seed data.
 | `LOGSAGE_EMBEDDER_DIR` | exported ONNX model dir (default `models/all-MiniLM-L6-v2`) |
 | `LOGSAGE_CHROMA_DIR`, `LOGSAGE_CHROMA_COLLECTION` | knowledge base location (default `.chroma`, `incidents`) |
 | `LOGSAGE_TOP_K`, `LOGSAGE_RRF_K` | results per search (5) and the RRF constant (60) |
+| `LOGSAGE_MAX_PROMPT_TOKENS`, `LOGSAGE_LLM_MAX_RETRIES` | prompt budget (12000) and retries after an invalid report (1) |
+| `LOGSAGE_LLM_EFFORT` | optional `low`…`max` effort; unset uses the model default |
 | `LOGSAGE_ENABLE_WRITE_TOOLS` | opt-in for `record_fix` / GitHub comments |
 
 See `src/logsage/config.py` for the full list.

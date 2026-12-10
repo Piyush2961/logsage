@@ -45,7 +45,9 @@ class TriageReport(BaseModel):
 
     run_id: str
     category: Category
-    confidence: float = Field(ge=0, le=1)
+    confidence: float = Field(
+        ge=0, le=1, description="Probability from 0 to 1 that the category is right"
+    )
     summary: str = Field(description="1-2 sentences, plain English")
     probable_root_cause: str
     suggested_fix: str

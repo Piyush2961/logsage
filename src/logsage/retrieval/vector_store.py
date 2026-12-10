@@ -108,6 +108,12 @@ class IncidentStore:
         }
         return [by_id[i] for i in ids if i in by_id]
 
+    def find_by_signature(self, signature: str) -> list[Incident]:
+        """Incidents whose signature equals ``signature`` exactly, sorted by id."""
+        got = self._collection.get(where={"signature": signature}, include=["metadatas"])
+        pairs = zip(got["ids"], got["metadatas"] or [], strict=True)
+        return sorted((_from_metadata(i, m) for i, m in pairs), key=lambda x: x.incident_id)
+
     def all(self) -> list[Incident]:
         got = self._collection.get(include=["metadatas"])
         pairs = zip(got["ids"], got["metadatas"] or [], strict=True)
