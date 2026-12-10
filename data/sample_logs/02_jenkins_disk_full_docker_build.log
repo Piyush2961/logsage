@@ -1,0 +1,308 @@
+[2026-11-01T16:00:00.600Z] Started by timer
+[2026-11-01T16:00:01.206Z] Running as SYSTEM
+[2026-11-01T16:00:01.923Z] Building on agent-linux-07 (orchestrix-nightly#1202)
+[2026-11-01T16:00:02.026Z] Running in /var/jenkins/workspace/orchestrix-nightly
+[2026-11-01T16:00:02.636Z]  > git rev-parse --resolve-git-dir /var/jenkins/workspace/orchestrix-nightly/.git
+[2026-11-01T16:00:02.798Z] Checking out Revision 9f2c1e7a4b3d5e6f708192a3b4c5d6e7f8091a2b (refs/remotes/origin/main)
+[2026-11-01T16:00:03.374Z] [Pipeline] stage
+[2026-11-01T16:00:04.247Z] [Pipeline] { (Test)
+[2026-11-01T16:00:04.404Z] [Pipeline] sh
+[2026-11-01T16:00:04.812Z] [36m$ pip install -r requirements.txt[0m
+[2026-11-01T16:00:05.428Z] Collecting sqlalchemy==2.0.35
+[2026-11-01T16:00:05.742Z]   Downloading sqlalchemy   0%|          | 0/100  Downloading sqlalchemy  10%|█         | 10/100  Downloading sqlalchemy  20%|██        | 20/100  Downloading sqlalchemy  30%|███       | 30/100  Downloading sqlalchemy  40%|████      | 40/100  Downloading sqlalchemy  50%|█████     | 50/100  Downloading sqlalchemy  60%|██████    | 60/100  Downloading sqlalchemy  70%|███████   | 70/100  Downloading sqlalchemy  80%|████████  | 80/100  Downloading sqlalchemy  90%|█████████ | 90/100  Downloading sqlalchemy 100%|██████████| 100/100
+[2026-11-01T16:00:06.491Z] Collecting onnxruntime==1.19.2
+[2026-11-01T16:00:06.956Z]   Downloading onnxruntime   0%|          | 0/100  Downloading onnxruntime  10%|█         | 10/100  Downloading onnxruntime  20%|██        | 20/100  Downloading onnxruntime  30%|███       | 30/100  Downloading onnxruntime  40%|████      | 40/100  Downloading onnxruntime  50%|█████     | 50/100  Downloading onnxruntime  60%|██████    | 60/100  Downloading onnxruntime  70%|███████   | 70/100  Downloading onnxruntime  80%|████████  | 80/100  Downloading onnxruntime  90%|█████████ | 90/100  Downloading onnxruntime 100%|██████████| 100/100
+[2026-11-01T16:00:06.962Z] Collecting typer==0.12.5
+[2026-11-01T16:00:07.245Z]   Downloading typer   0%|          | 0/100  Downloading typer  10%|█         | 10/100  Downloading typer  20%|██        | 20/100  Downloading typer  30%|███       | 30/100  Downloading typer  40%|████      | 40/100  Downloading typer  50%|█████     | 50/100  Downloading typer  60%|██████    | 60/100  Downloading typer  70%|███████   | 70/100  Downloading typer  80%|████████  | 80/100  Downloading typer  90%|█████████ | 90/100  Downloading typer 100%|██████████| 100/100
+[2026-11-01T16:00:07.821Z] Collecting rich==13.8.1
+[2026-11-01T16:00:08.180Z]   Downloading rich   0%|          | 0/100  Downloading rich  10%|█         | 10/100  Downloading rich  20%|██        | 20/100  Downloading rich  30%|███       | 30/100  Downloading rich  40%|████      | 40/100  Downloading rich  50%|█████     | 50/100  Downloading rich  60%|██████    | 60/100  Downloading rich  70%|███████   | 70/100  Downloading rich  80%|████████  | 80/100  Downloading rich  90%|█████████ | 90/100  Downloading rich 100%|██████████| 100/100
+[2026-11-01T16:00:08.649Z] Collecting numpy==2.1.1
+[2026-11-01T16:00:09.156Z]   Downloading numpy   0%|          | 0/100  Downloading numpy  10%|█         | 10/100  Downloading numpy  20%|██        | 20/100  Downloading numpy  30%|███       | 30/100  Downloading numpy  40%|████      | 40/100  Downloading numpy  50%|█████     | 50/100  Downloading numpy  60%|██████    | 60/100  Downloading numpy  70%|███████   | 70/100  Downloading numpy  80%|████████  | 80/100  Downloading numpy  90%|█████████ | 90/100  Downloading numpy 100%|██████████| 100/100
+[2026-11-01T16:00:09.822Z] Collecting motor==3.6.0
+[2026-11-01T16:00:09.961Z]   Downloading motor   0%|          | 0/100  Downloading motor  10%|█         | 10/100  Downloading motor  20%|██        | 20/100  Downloading motor  30%|███       | 30/100  Downloading motor  40%|████      | 40/100  Downloading motor  50%|█████     | 50/100  Downloading motor  60%|██████    | 60/100  Downloading motor  70%|███████   | 70/100  Downloading motor  80%|████████  | 80/100  Downloading motor  90%|█████████ | 90/100  Downloading motor 100%|██████████| 100/100
+[2026-11-01T16:00:10.748Z] Collecting fastapi==0.115.0
+[2026-11-01T16:00:10.771Z]   Downloading fastapi   0%|          | 0/100  Downloading fastapi  10%|█         | 10/100  Downloading fastapi  20%|██        | 20/100  Downloading fastapi  30%|███       | 30/100  Downloading fastapi  40%|████      | 40/100  Downloading fastapi  50%|█████     | 50/100  Downloading fastapi  60%|██████    | 60/100  Downloading fastapi  70%|███████   | 70/100  Downloading fastapi  80%|████████  | 80/100  Downloading fastapi  90%|█████████ | 90/100  Downloading fastapi 100%|██████████| 100/100
+[2026-11-01T16:00:11.132Z] Collecting redis==5.0.8
+[2026-11-01T16:00:11.383Z]   Downloading redis   0%|          | 0/100  Downloading redis  10%|█         | 10/100  Downloading redis  20%|██        | 20/100  Downloading redis  30%|███       | 30/100  Downloading redis  40%|████      | 40/100  Downloading redis  50%|█████     | 50/100  Downloading redis  60%|██████    | 60/100  Downloading redis  70%|███████   | 70/100  Downloading redis  80%|████████  | 80/100  Downloading redis  90%|█████████ | 90/100  Downloading redis 100%|██████████| 100/100
+[2026-11-01T16:00:11.662Z] [32mSuccessfully installed pydantic==2.9.2 httpx==0.27.2 redis==5.0.8 motor==3.6.0 fastapi==0.115.0 uvicorn==0.30.6 typer==0.12.5 rich==13.8.1 pytest==8.3.3 onnxruntime==1.19.2 numpy==2.1.1 sqlalchemy==2.0.35[0m
+[2026-11-01T16:00:11.913Z] tests/unit/test_controller.py::test_case_0000 [32mPASSED[0m [  0%]
+[2026-11-01T16:00:12.405Z] tests/unit/test_models.py::test_case_0001 [32mPASSED[0m [  0%]
+[2026-11-01T16:00:13.088Z] tests/unit/test_cli.py::test_case_0002 [32mPASSED[0m [  1%]
+[2026-11-01T16:00:13.411Z] tests/unit/test_cli.py::test_case_0003 [32mPASSED[0m [  1%]
+[2026-11-01T16:00:14.160Z] tests/unit/test_config.py::test_case_0004 [32mPASSED[0m [  2%]
+[2026-11-01T16:00:14.237Z] tests/unit/test_plugins.py::test_case_0005 [32mPASSED[0m [  2%]
+[2026-11-01T16:00:14.703Z] tests/unit/test_retry.py::test_case_0006 [32mPASSED[0m [  3%]
+[2026-11-01T16:00:15.340Z] tests/unit/test_models.py::test_case_0007 [32mPASSED[0m [  4%]
+[2026-11-01T16:00:15.896Z] tests/unit/test_queue.py::test_case_0008 [32mPASSED[0m [  4%]
+[2026-11-01T16:00:16.761Z] tests/unit/test_dispatch.py::test_case_0009 [32mPASSED[0m [  5%]
+[2026-11-01T16:00:17.487Z] tests/unit/test_config.py::test_case_0010 [32mPASSED[0m [  5%]
+[2026-11-01T16:00:17.698Z] tests/unit/test_worker.py::test_case_0011 [32mPASSED[0m [  6%]
+[2026-11-01T16:00:18.195Z] tests/unit/test_queue.py::test_case_0012 [32mPASSED[0m [  7%]
+[2026-11-01T16:00:18.637Z] tests/unit/test_reporting.py::test_case_0013 [32mPASSED[0m [  7%]
+[2026-11-01T16:00:18.643Z] tests/unit/test_controller.py::test_case_0014 [32mPASSED[0m [  8%]
+[2026-11-01T16:00:18.874Z] tests/unit/test_storage.py::test_case_0015 [32mPASSED[0m [  8%]
+[2026-11-01T16:00:19.018Z] tests/unit/test_storage.py::test_case_0016 [32mPASSED[0m [  9%]
+[2026-11-01T16:00:19.519Z] tests/unit/test_retry.py::test_case_0017 [32mPASSED[0m [ 10%]
+[2026-11-01T16:00:20.076Z] tests/unit/test_config.py::test_case_0018 [32mPASSED[0m [ 10%]
+[2026-11-01T16:00:20.799Z] tests/unit/test_queue.py::test_case_0019 [32mPASSED[0m [ 11%]
+[2026-11-01T16:00:21.519Z] tests/unit/test_retry.py::test_case_0020 [32mPASSED[0m [ 11%]
+[2026-11-01T16:00:21.918Z] tests/unit/test_storage.py::test_case_0021 [32mPASSED[0m [ 12%]
+[2026-11-01T16:00:22.223Z] tests/unit/test_retry.py::test_case_0022 [32mPASSED[0m [ 13%]
+[2026-11-01T16:00:22.735Z] tests/unit/test_scheduler.py::test_case_0023 [32mPASSED[0m [ 13%]
+[2026-11-01T16:00:23.512Z] tests/unit/test_config.py::test_case_0024 [32mPASSED[0m [ 14%]
+[2026-11-01T16:00:23.932Z] tests/unit/test_controller.py::test_case_0025 [32mPASSED[0m [ 14%]
+[2026-11-01T16:00:24.566Z] tests/unit/test_dispatch.py::test_case_0026 [32mPASSED[0m [ 15%]
+[2026-11-01T16:00:25.297Z] tests/unit/test_dispatch.py::test_case_0027 [32mPASSED[0m [ 16%]
+[2026-11-01T16:00:25.904Z] tests/unit/test_plugins.py::test_case_0028 [32mPASSED[0m [ 16%]
+[2026-11-01T16:00:26.769Z] tests/unit/test_worker.py::test_case_0029 [32mPASSED[0m [ 17%]
+[2026-11-01T16:00:27.451Z] tests/unit/test_worker.py::test_case_0030 [32mPASSED[0m [ 17%]
+[2026-11-01T16:00:27.699Z] tests/unit/test_models.py::test_case_0031 [32mPASSED[0m [ 18%]
+[2026-11-01T16:00:28.546Z] tests/unit/test_reporting.py::test_case_0032 [32mPASSED[0m [ 19%]
+[2026-11-01T16:00:29.190Z] tests/unit/test_cli.py::test_case_0033 [32mPASSED[0m [ 19%]
+[2026-11-01T16:00:29.669Z] tests/unit/test_worker.py::test_case_0034 [32mPASSED[0m [ 20%]
+[2026-11-01T16:00:30.076Z] tests/unit/test_queue.py::test_case_0035 [32mPASSED[0m [ 20%]
+[2026-11-01T16:00:30.463Z] tests/unit/test_storage.py::test_case_0036 [32mPASSED[0m [ 21%]
+[2026-11-01T16:00:30.905Z] tests/unit/test_config.py::test_case_0037 [32mPASSED[0m [ 22%]
+[2026-11-01T16:00:31.636Z] tests/unit/test_models.py::test_case_0038 [32mPASSED[0m [ 22%]
+[2026-11-01T16:00:31.842Z] tests/unit/test_retry.py::test_case_0039 [32mPASSED[0m [ 23%]
+[2026-11-01T16:00:32.415Z] tests/unit/test_dispatch.py::test_case_0040 [32mPASSED[0m [ 23%]
+[2026-11-01T16:00:33.016Z] tests/unit/test_cli.py::test_case_0041 [32mPASSED[0m [ 24%]
+[2026-11-01T16:00:33.424Z] tests/unit/test_queue.py::test_case_0042 [32mPASSED[0m [ 25%]
+[2026-11-01T16:00:34.021Z] tests/unit/test_retry.py::test_case_0043 [32mPASSED[0m [ 25%]
+[2026-11-01T16:00:34.241Z] tests/unit/test_worker.py::test_case_0044 [32mPASSED[0m [ 26%]
+[2026-11-01T16:00:34.948Z] tests/unit/test_retry.py::test_case_0045 [32mPASSED[0m [ 26%]
+[2026-11-01T16:00:35.241Z] tests/unit/test_reporting.py::test_case_0046 [32mPASSED[0m [ 27%]
+[2026-11-01T16:00:35.610Z] tests/unit/test_config.py::test_case_0047 [32mPASSED[0m [ 27%]
+[2026-11-01T16:00:36.407Z] tests/unit/test_plugins.py::test_case_0048 [32mPASSED[0m [ 28%]
+[2026-11-01T16:00:36.811Z] tests/unit/test_reporting.py::test_case_0049 [32mPASSED[0m [ 29%]
+[2026-11-01T16:00:37.570Z] tests/unit/test_models.py::test_case_0050 [32mPASSED[0m [ 29%]
+[2026-11-01T16:00:38.299Z] tests/unit/test_models.py::test_case_0051 [32mPASSED[0m [ 30%]
+[2026-11-01T16:00:39.145Z] tests/unit/test_models.py::test_case_0052 [32mPASSED[0m [ 30%]
+[2026-11-01T16:00:39.751Z] tests/unit/test_scheduler.py::test_case_0053 [32mPASSED[0m [ 31%]
+[2026-11-01T16:00:40.461Z] tests/unit/test_config.py::test_case_0054 [32mPASSED[0m [ 32%]
+[2026-11-01T16:00:40.595Z] tests/unit/test_dispatch.py::test_case_0055 [32mPASSED[0m [ 32%]
+[2026-11-01T16:00:41.295Z] tests/unit/test_controller.py::test_case_0056 [32mPASSED[0m [ 33%]
+[2026-11-01T16:00:41.561Z] tests/unit/test_retry.py::test_case_0057 [32mPASSED[0m [ 33%]
+[2026-11-01T16:00:42.156Z] tests/unit/test_retry.py::test_case_0058 [32mPASSED[0m [ 34%]
+[2026-11-01T16:00:42.825Z] tests/unit/test_config.py::test_case_0059 [32mPASSED[0m [ 35%]
+[2026-11-01T16:00:43.292Z] tests/unit/test_queue.py::test_case_0060 [32mPASSED[0m [ 35%]
+[2026-11-01T16:00:43.915Z] tests/unit/test_scheduler.py::test_case_0061 [32mPASSED[0m [ 36%]
+[2026-11-01T16:00:44.160Z] tests/unit/test_models.py::test_case_0062 [32mPASSED[0m [ 36%]
+[2026-11-01T16:00:44.979Z] tests/unit/test_controller.py::test_case_0063 [32mPASSED[0m [ 37%]
+[2026-11-01T16:00:45.385Z] tests/unit/test_worker.py::test_case_0064 [32mPASSED[0m [ 38%]
+[2026-11-01T16:00:46.231Z] tests/unit/test_config.py::test_case_0065 [32mPASSED[0m [ 38%]
+[2026-11-01T16:00:46.418Z] tests/unit/test_queue.py::test_case_0066 [32mPASSED[0m [ 39%]
+[2026-11-01T16:00:46.840Z] tests/unit/test_config.py::test_case_0067 [32mPASSED[0m [ 39%]
+[2026-11-01T16:00:47.523Z] tests/unit/test_retry.py::test_case_0068 [32mPASSED[0m [ 40%]
+[2026-11-01T16:00:47.914Z] tests/unit/test_reporting.py::test_case_0069 [32mPASSED[0m [ 41%]
+[2026-11-01T16:00:48.237Z] tests/unit/test_config.py::test_case_0070 [32mPASSED[0m [ 41%]
+[2026-11-01T16:00:48.846Z] tests/unit/test_retry.py::test_case_0071 [32mPASSED[0m [ 42%]
+[2026-11-01T16:00:49.050Z] tests/unit/test_config.py::test_case_0072 [32mPASSED[0m [ 42%]
+[2026-11-01T16:00:49.198Z] tests/unit/test_retry.py::test_case_0073 [32mPASSED[0m [ 43%]
+[2026-11-01T16:00:49.450Z] tests/unit/test_scheduler.py::test_case_0074 [32mPASSED[0m [ 44%]
+[2026-11-01T16:00:49.577Z] tests/unit/test_plugins.py::test_case_0075 [32mPASSED[0m [ 44%]
+[2026-11-01T16:00:50.140Z] tests/unit/test_cli.py::test_case_0076 [32mPASSED[0m [ 45%]
+[2026-11-01T16:00:50.826Z] tests/unit/test_controller.py::test_case_0077 [32mPASSED[0m [ 45%]
+[2026-11-01T16:00:51.561Z] tests/unit/test_models.py::test_case_0078 [32mPASSED[0m [ 46%]
+[2026-11-01T16:00:51.640Z] tests/unit/test_queue.py::test_case_0079 [32mPASSED[0m [ 47%]
+[2026-11-01T16:00:52.433Z] tests/unit/test_reporting.py::test_case_0080 [32mPASSED[0m [ 47%]
+[2026-11-01T16:00:53.258Z] tests/unit/test_storage.py::test_case_0081 [32mPASSED[0m [ 48%]
+[2026-11-01T16:00:53.369Z] tests/unit/test_plugins.py::test_case_0082 [32mPASSED[0m [ 48%]
+[2026-11-01T16:00:53.780Z] tests/unit/test_controller.py::test_case_0083 [32mPASSED[0m [ 49%]
+[2026-11-01T16:00:54.458Z] tests/unit/test_cli.py::test_case_0084 [32mPASSED[0m [ 50%]
+[2026-11-01T16:00:54.719Z] tests/unit/test_controller.py::test_case_0085 [32mPASSED[0m [ 50%]
+[2026-11-01T16:00:55.366Z] tests/unit/test_cli.py::test_case_0086 [32mPASSED[0m [ 51%]
+[2026-11-01T16:00:56.093Z] tests/unit/test_plugins.py::test_case_0087 [32mPASSED[0m [ 51%]
+[2026-11-01T16:00:56.677Z] tests/unit/test_queue.py::test_case_0088 [32mPASSED[0m [ 52%]
+[2026-11-01T16:00:56.804Z] tests/unit/test_controller.py::test_case_0089 [32mPASSED[0m [ 52%]
+[2026-11-01T16:00:57.060Z] tests/unit/test_cli.py::test_case_0090 [32mPASSED[0m [ 53%]
+[2026-11-01T16:00:57.875Z] tests/unit/test_models.py::test_case_0091 [32mPASSED[0m [ 54%]
+[2026-11-01T16:00:57.932Z] tests/unit/test_reporting.py::test_case_0092 [32mPASSED[0m [ 54%]
+[2026-11-01T16:00:57.977Z] tests/unit/test_queue.py::test_case_0093 [32mPASSED[0m [ 55%]
+[2026-11-01T16:00:58.733Z] tests/unit/test_scheduler.py::test_case_0094 [32mPASSED[0m [ 55%]
+[2026-11-01T16:00:59.203Z] tests/unit/test_controller.py::test_case_0095 [32mPASSED[0m [ 56%]
+[2026-11-01T16:00:59.984Z] tests/unit/test_worker.py::test_case_0096 [32mPASSED[0m [ 57%]
+[2026-11-01T16:01:00.793Z] tests/unit/test_cli.py::test_case_0097 [32mPASSED[0m [ 57%]
+[2026-11-01T16:01:01.306Z] tests/unit/test_scheduler.py::test_case_0098 [32mPASSED[0m [ 58%]
+[2026-11-01T16:01:01.651Z] tests/unit/test_cli.py::test_case_0099 [32mPASSED[0m [ 58%]
+[2026-11-01T16:01:01.681Z] tests/unit/test_scheduler.py::test_case_0100 [32mPASSED[0m [ 59%]
+[2026-11-01T16:01:02.020Z] tests/unit/test_queue.py::test_case_0101 [32mPASSED[0m [ 60%]
+[2026-11-01T16:01:02.324Z] tests/unit/test_plugins.py::test_case_0102 [32mPASSED[0m [ 60%]
+[2026-11-01T16:01:03.064Z] tests/unit/test_queue.py::test_case_0103 [32mPASSED[0m [ 61%]
+[2026-11-01T16:01:03.793Z] tests/unit/test_storage.py::test_case_0104 [32mPASSED[0m [ 61%]
+[2026-11-01T16:01:04.489Z] tests/unit/test_dispatch.py::test_case_0105 [32mPASSED[0m [ 62%]
+[2026-11-01T16:01:04.654Z] tests/unit/test_controller.py::test_case_0106 [32mPASSED[0m [ 63%]
+[2026-11-01T16:01:05.389Z] tests/unit/test_config.py::test_case_0107 [32mPASSED[0m [ 63%]
+[2026-11-01T16:01:06.012Z] tests/unit/test_cli.py::test_case_0108 [32mPASSED[0m [ 64%]
+[2026-11-01T16:01:06.624Z] tests/unit/test_reporting.py::test_case_0109 [32mPASSED[0m [ 64%]
+[2026-11-01T16:01:06.727Z] tests/unit/test_plugins.py::test_case_0110 [32mPASSED[0m [ 65%]
+[2026-11-01T16:01:07.025Z] tests/unit/test_worker.py::test_case_0111 [32mPASSED[0m [ 66%]
+[2026-11-01T16:01:07.184Z] tests/unit/test_plugins.py::test_case_0112 [32mPASSED[0m [ 66%]
+[2026-11-01T16:01:07.353Z] tests/unit/test_reporting.py::test_case_0113 [32mPASSED[0m [ 67%]
+[2026-11-01T16:01:08.046Z] tests/unit/test_cli.py::test_case_0114 [32mPASSED[0m [ 67%]
+[2026-11-01T16:01:08.133Z] tests/unit/test_dispatch.py::test_case_0115 [32mPASSED[0m [ 68%]
+[2026-11-01T16:01:08.714Z] tests/unit/test_queue.py::test_case_0116 [32mPASSED[0m [ 69%]
+[2026-11-01T16:01:09.515Z] tests/unit/test_retry.py::test_case_0117 [32mPASSED[0m [ 69%]
+[2026-11-01T16:01:10.085Z] tests/unit/test_queue.py::test_case_0118 [32mPASSED[0m [ 70%]
+[2026-11-01T16:01:10.580Z] tests/unit/test_config.py::test_case_0119 [32mPASSED[0m [ 70%]
+[2026-11-01T16:01:11.090Z] tests/unit/test_models.py::test_case_0120 [32mPASSED[0m [ 71%]
+[2026-11-01T16:01:11.927Z] tests/unit/test_reporting.py::test_case_0121 [32mPASSED[0m [ 72%]
+[2026-11-01T16:01:11.952Z] tests/unit/test_dispatch.py::test_case_0122 [32mPASSED[0m [ 72%]
+[2026-11-01T16:01:12.474Z] tests/unit/test_config.py::test_case_0123 [32mPASSED[0m [ 73%]
+[2026-11-01T16:01:13.113Z] tests/unit/test_dispatch.py::test_case_0124 [32mPASSED[0m [ 73%]
+[2026-11-01T16:01:13.903Z] tests/unit/test_models.py::test_case_0125 [32mPASSED[0m [ 74%]
+[2026-11-01T16:01:14.397Z] tests/unit/test_storage.py::test_case_0126 [32mPASSED[0m [ 75%]
+[2026-11-01T16:01:14.999Z] tests/unit/test_queue.py::test_case_0127 [32mPASSED[0m [ 75%]
+[2026-11-01T16:01:15.304Z] tests/unit/test_models.py::test_case_0128 [32mPASSED[0m [ 76%]
+[2026-11-01T16:01:15.589Z] tests/unit/test_scheduler.py::test_case_0129 [32mPASSED[0m [ 76%]
+[2026-11-01T16:01:15.993Z] tests/unit/test_cli.py::test_case_0130 [32mPASSED[0m [ 77%]
+[2026-11-01T16:01:16.719Z] tests/unit/test_config.py::test_case_0131 [32mPASSED[0m [ 77%]
+[2026-11-01T16:01:17.095Z] tests/unit/test_models.py::test_case_0132 [32mPASSED[0m [ 78%]
+[2026-11-01T16:01:17.666Z] tests/unit/test_worker.py::test_case_0133 [32mPASSED[0m [ 79%]
+[2026-11-01T16:01:18.038Z] tests/unit/test_reporting.py::test_case_0134 [32mPASSED[0m [ 79%]
+[2026-11-01T16:01:18.430Z] tests/unit/test_reporting.py::test_case_0135 [32mPASSED[0m [ 80%]
+[2026-11-01T16:01:18.793Z] tests/unit/test_dispatch.py::test_case_0136 [32mPASSED[0m [ 80%]
+[2026-11-01T16:01:19.522Z] tests/unit/test_cli.py::test_case_0137 [32mPASSED[0m [ 81%]
+[2026-11-01T16:01:20.001Z] tests/unit/test_queue.py::test_case_0138 [32mPASSED[0m [ 82%]
+[2026-11-01T16:01:20.320Z] tests/unit/test_scheduler.py::test_case_0139 [32mPASSED[0m [ 82%]
+[2026-11-01T16:01:20.518Z] tests/unit/test_config.py::test_case_0140 [32mPASSED[0m [ 83%]
+[2026-11-01T16:01:20.978Z] tests/unit/test_retry.py::test_case_0141 [32mPASSED[0m [ 83%]
+[2026-11-01T16:01:21.311Z] tests/unit/test_reporting.py::test_case_0142 [32mPASSED[0m [ 84%]
+[2026-11-01T16:01:22.076Z] tests/unit/test_scheduler.py::test_case_0143 [32mPASSED[0m [ 85%]
+[2026-11-01T16:01:22.162Z] tests/unit/test_config.py::test_case_0144 [32mPASSED[0m [ 85%]
+[2026-11-01T16:01:22.417Z] tests/unit/test_retry.py::test_case_0145 [32mPASSED[0m [ 86%]
+[2026-11-01T16:01:22.926Z] tests/unit/test_worker.py::test_case_0146 [32mPASSED[0m [ 86%]
+[2026-11-01T16:01:23.739Z] tests/unit/test_models.py::test_case_0147 [32mPASSED[0m [ 87%]
+[2026-11-01T16:01:24.252Z] tests/unit/test_worker.py::test_case_0148 [32mPASSED[0m [ 88%]
+[2026-11-01T16:01:24.538Z] tests/unit/test_controller.py::test_case_0149 [32mPASSED[0m [ 88%]
+[2026-11-01T16:01:25.215Z] tests/unit/test_storage.py::test_case_0150 [32mPASSED[0m [ 89%]
+[2026-11-01T16:01:25.966Z] tests/unit/test_worker.py::test_case_0151 [32mPASSED[0m [ 89%]
+[2026-11-01T16:01:26.007Z] tests/unit/test_retry.py::test_case_0152 [32mPASSED[0m [ 90%]
+[2026-11-01T16:01:26.655Z] tests/unit/test_dispatch.py::test_case_0153 [32mPASSED[0m [ 91%]
+[2026-11-01T16:01:27.520Z] tests/unit/test_models.py::test_case_0154 [32mPASSED[0m [ 91%]
+[2026-11-01T16:01:27.877Z] tests/unit/test_controller.py::test_case_0155 [32mPASSED[0m [ 92%]
+[2026-11-01T16:01:28.152Z] tests/unit/test_dispatch.py::test_case_0156 [32mPASSED[0m [ 92%]
+[2026-11-01T16:01:28.630Z] tests/unit/test_scheduler.py::test_case_0157 [32mPASSED[0m [ 93%]
+[2026-11-01T16:01:29.414Z] tests/unit/test_controller.py::test_case_0158 [32mPASSED[0m [ 94%]
+[2026-11-01T16:01:30.057Z] tests/unit/test_config.py::test_case_0159 [32mPASSED[0m [ 94%]
+[2026-11-01T16:01:30.804Z] tests/unit/test_storage.py::test_case_0160 [32mPASSED[0m [ 95%]
+[2026-11-01T16:01:31.685Z] tests/unit/test_scheduler.py::test_case_0161 [32mPASSED[0m [ 95%]
+[2026-11-01T16:01:32.381Z] tests/unit/test_dispatch.py::test_case_0162 [32mPASSED[0m [ 96%]
+[2026-11-01T16:01:32.601Z] tests/unit/test_reporting.py::test_case_0163 [32mPASSED[0m [ 97%]
+[2026-11-01T16:01:32.990Z] tests/unit/test_dispatch.py::test_case_0164 [32mPASSED[0m [ 97%]
+[2026-11-01T16:01:33.774Z] tests/unit/test_plugins.py::test_case_0165 [32mPASSED[0m [ 98%]
+[2026-11-01T16:01:34.540Z] tests/unit/test_queue.py::test_case_0166 [32mPASSED[0m [ 98%]
+[2026-11-01T16:01:35.319Z] tests/unit/test_worker.py::test_case_0167 [32mPASSED[0m [ 99%]
+[2026-11-01T16:01:35.665Z] #14 [builder 6/9] COPY . /app
+[2026-11-01T16:01:35.734Z] #14 ERROR: failed to copy files: copy file range failed: no space left on device
+[2026-11-01T16:01:36.112Z] ------
+[2026-11-01T16:01:36.245Z]  > [builder 6/9] COPY . /app:
+[2026-11-01T16:01:36.305Z] ------
+[2026-11-01T16:01:36.644Z] Dockerfile:18
+[2026-11-01T16:01:36.752Z] --------------------
+[2026-11-01T16:01:36.931Z]   16 |     RUN pip install --no-cache-dir -r requirements.txt
+[2026-11-01T16:01:37.611Z]   17 |
+[2026-11-01T16:01:38.084Z]   18 | >>> COPY . /app
+[2026-11-01T16:01:38.205Z]   19 |     RUN python -m compileall /app
+[2026-11-01T16:01:38.527Z] --------------------
+[2026-11-01T16:01:38.660Z] ERROR: failed to solve: failed to copy files: copy file range failed: no space left on device
+[2026-11-01T16:01:39.454Z] failed to copy files: copy file range failed: no space left on device
+[2026-11-01T16:01:40.164Z] tests/unit/test_storage.py::test_case_0000 [32mPASSED[0m [  0%]
+[2026-11-01T16:01:40.484Z] tests/unit/test_dispatch.py::test_case_0001 [32mPASSED[0m [  1%]
+[2026-11-01T16:01:40.488Z] tests/unit/test_config.py::test_case_0002 [32mPASSED[0m [  2%]
+[2026-11-01T16:01:41.349Z] tests/unit/test_retry.py::test_case_0003 [32mPASSED[0m [  3%]
+[2026-11-01T16:01:42.033Z] tests/unit/test_dispatch.py::test_case_0004 [32mPASSED[0m [  4%]
+[2026-11-01T16:01:42.731Z] tests/unit/test_reporting.py::test_case_0005 [32mPASSED[0m [  5%]
+[2026-11-01T16:01:42.894Z] tests/unit/test_controller.py::test_case_0006 [32mPASSED[0m [  6%]
+[2026-11-01T16:01:43.502Z] tests/unit/test_plugins.py::test_case_0007 [32mPASSED[0m [  7%]
+[2026-11-01T16:01:44.244Z] tests/unit/test_storage.py::test_case_0008 [32mPASSED[0m [  8%]
+[2026-11-01T16:01:44.817Z] tests/unit/test_retry.py::test_case_0009 [32mPASSED[0m [  9%]
+[2026-11-01T16:01:45.666Z] tests/unit/test_models.py::test_case_0010 [32mPASSED[0m [ 10%]
+[2026-11-01T16:01:46.558Z] tests/unit/test_worker.py::test_case_0011 [32mPASSED[0m [ 11%]
+[2026-11-01T16:01:47.099Z] tests/unit/test_reporting.py::test_case_0012 [32mPASSED[0m [ 13%]
+[2026-11-01T16:01:47.498Z] tests/unit/test_retry.py::test_case_0013 [32mPASSED[0m [ 14%]
+[2026-11-01T16:01:47.534Z] tests/unit/test_worker.py::test_case_0014 [32mPASSED[0m [ 15%]
+[2026-11-01T16:01:48.352Z] tests/unit/test_plugins.py::test_case_0015 [32mPASSED[0m [ 16%]
+[2026-11-01T16:01:48.991Z] tests/unit/test_worker.py::test_case_0016 [32mPASSED[0m [ 17%]
+[2026-11-01T16:01:49.510Z] tests/unit/test_storage.py::test_case_0017 [32mPASSED[0m [ 18%]
+[2026-11-01T16:01:50.207Z] tests/unit/test_queue.py::test_case_0018 [32mPASSED[0m [ 19%]
+[2026-11-01T16:01:51.040Z] tests/unit/test_config.py::test_case_0019 [32mPASSED[0m [ 20%]
+[2026-11-01T16:01:51.431Z] tests/unit/test_cli.py::test_case_0020 [32mPASSED[0m [ 21%]
+[2026-11-01T16:01:51.440Z] tests/unit/test_plugins.py::test_case_0021 [32mPASSED[0m [ 22%]
+[2026-11-01T16:01:52.087Z] tests/unit/test_reporting.py::test_case_0022 [32mPASSED[0m [ 23%]
+[2026-11-01T16:01:52.883Z] tests/unit/test_worker.py::test_case_0023 [32mPASSED[0m [ 25%]
+[2026-11-01T16:01:53.364Z] tests/unit/test_models.py::test_case_0024 [32mPASSED[0m [ 26%]
+[2026-11-01T16:01:53.589Z] tests/unit/test_plugins.py::test_case_0025 [32mPASSED[0m [ 27%]
+[2026-11-01T16:01:53.752Z] tests/unit/test_controller.py::test_case_0026 [32mPASSED[0m [ 28%]
+[2026-11-01T16:01:53.816Z] tests/unit/test_retry.py::test_case_0027 [32mPASSED[0m [ 29%]
+[2026-11-01T16:01:54.321Z] tests/unit/test_config.py::test_case_0028 [32mPASSED[0m [ 30%]
+[2026-11-01T16:01:55.179Z] tests/unit/test_plugins.py::test_case_0029 [32mPASSED[0m [ 31%]
+[2026-11-01T16:01:55.491Z] tests/unit/test_controller.py::test_case_0030 [32mPASSED[0m [ 32%]
+[2026-11-01T16:01:55.566Z] tests/unit/test_worker.py::test_case_0031 [32mPASSED[0m [ 33%]
+[2026-11-01T16:01:55.623Z] tests/unit/test_scheduler.py::test_case_0032 [32mPASSED[0m [ 34%]
+[2026-11-01T16:01:55.872Z] tests/unit/test_scheduler.py::test_case_0033 [32mPASSED[0m [ 35%]
+[2026-11-01T16:01:56.512Z] tests/unit/test_cli.py::test_case_0034 [32mPASSED[0m [ 36%]
+[2026-11-01T16:01:56.832Z] tests/unit/test_scheduler.py::test_case_0035 [32mPASSED[0m [ 38%]
+[2026-11-01T16:01:57.181Z] tests/unit/test_models.py::test_case_0036 [32mPASSED[0m [ 39%]
+[2026-11-01T16:01:57.946Z] tests/unit/test_retry.py::test_case_0037 [32mPASSED[0m [ 40%]
+[2026-11-01T16:01:58.720Z] tests/unit/test_config.py::test_case_0038 [32mPASSED[0m [ 41%]
+[2026-11-01T16:01:59.261Z] tests/unit/test_queue.py::test_case_0039 [32mPASSED[0m [ 42%]
+[2026-11-01T16:01:59.802Z] tests/unit/test_reporting.py::test_case_0040 [32mPASSED[0m [ 43%]
+[2026-11-01T16:02:00.189Z] tests/unit/test_retry.py::test_case_0041 [32mPASSED[0m [ 44%]
+[2026-11-01T16:02:00.548Z] tests/unit/test_plugins.py::test_case_0042 [32mPASSED[0m [ 45%]
+[2026-11-01T16:02:00.914Z] tests/unit/test_dispatch.py::test_case_0043 [32mPASSED[0m [ 46%]
+[2026-11-01T16:02:01.150Z] tests/unit/test_models.py::test_case_0044 [32mPASSED[0m [ 47%]
+[2026-11-01T16:02:01.541Z] tests/unit/test_worker.py::test_case_0045 [32mPASSED[0m [ 48%]
+[2026-11-01T16:02:01.706Z] tests/unit/test_reporting.py::test_case_0046 [32mPASSED[0m [ 50%]
+[2026-11-01T16:02:02.197Z] tests/unit/test_plugins.py::test_case_0047 [32mPASSED[0m [ 51%]
+[2026-11-01T16:02:02.320Z] tests/unit/test_plugins.py::test_case_0048 [32mPASSED[0m [ 52%]
+[2026-11-01T16:02:02.932Z] tests/unit/test_scheduler.py::test_case_0049 [32mPASSED[0m [ 53%]
+[2026-11-01T16:02:03.563Z] [33mDeprecationWarning: datetime.datetime.utcnow() is deprecated[0m
+[2026-11-01T16:02:04.318Z] tests/unit/test_plugins.py::test_case_0050 [32mPASSED[0m [ 54%]
+[2026-11-01T16:02:04.982Z] tests/unit/test_dispatch.py::test_case_0051 [32mPASSED[0m [ 55%]
+[2026-11-01T16:02:05.275Z] tests/unit/test_storage.py::test_case_0052 [32mPASSED[0m [ 56%]
+[2026-11-01T16:02:06.107Z] tests/unit/test_plugins.py::test_case_0053 [32mPASSED[0m [ 57%]
+[2026-11-01T16:02:06.640Z] tests/unit/test_config.py::test_case_0054 [32mPASSED[0m [ 58%]
+[2026-11-01T16:02:06.737Z] tests/unit/test_scheduler.py::test_case_0055 [32mPASSED[0m [ 59%]
+[2026-11-01T16:02:07.533Z] tests/unit/test_cli.py::test_case_0056 [32mPASSED[0m [ 60%]
+[2026-11-01T16:02:07.899Z] tests/unit/test_queue.py::test_case_0057 [32mPASSED[0m [ 61%]
+[2026-11-01T16:02:08.616Z] tests/unit/test_plugins.py::test_case_0058 [32mPASSED[0m [ 63%]
+[2026-11-01T16:02:09.315Z] tests/unit/test_controller.py::test_case_0059 [32mPASSED[0m [ 64%]
+[2026-11-01T16:02:09.955Z] tests/unit/test_reporting.py::test_case_0060 [32mPASSED[0m [ 65%]
+[2026-11-01T16:02:10.027Z] tests/unit/test_storage.py::test_case_0061 [32mPASSED[0m [ 66%]
+[2026-11-01T16:02:10.036Z] tests/unit/test_queue.py::test_case_0062 [32mPASSED[0m [ 67%]
+[2026-11-01T16:02:10.100Z] tests/unit/test_storage.py::test_case_0063 [32mPASSED[0m [ 68%]
+[2026-11-01T16:02:10.674Z] tests/unit/test_worker.py::test_case_0064 [32mPASSED[0m [ 69%]
+[2026-11-01T16:02:11.385Z] tests/unit/test_scheduler.py::test_case_0065 [32mPASSED[0m [ 70%]
+[2026-11-01T16:02:11.568Z] tests/unit/test_worker.py::test_case_0066 [32mPASSED[0m [ 71%]
+[2026-11-01T16:02:11.816Z] tests/unit/test_config.py::test_case_0067 [32mPASSED[0m [ 72%]
+[2026-11-01T16:02:12.269Z] tests/unit/test_retry.py::test_case_0068 [32mPASSED[0m [ 73%]
+[2026-11-01T16:02:12.658Z] tests/unit/test_plugins.py::test_case_0069 [32mPASSED[0m [ 75%]
+[2026-11-01T16:02:12.701Z] tests/unit/test_config.py::test_case_0070 [32mPASSED[0m [ 76%]
+[2026-11-01T16:02:12.898Z] tests/unit/test_dispatch.py::test_case_0071 [32mPASSED[0m [ 77%]
+[2026-11-01T16:02:13.639Z] tests/unit/test_retry.py::test_case_0072 [32mPASSED[0m [ 78%]
+[2026-11-01T16:02:14.292Z] tests/unit/test_reporting.py::test_case_0073 [32mPASSED[0m [ 79%]
+[2026-11-01T16:02:14.456Z] tests/unit/test_storage.py::test_case_0074 [32mPASSED[0m [ 80%]
+[2026-11-01T16:02:14.706Z] tests/unit/test_reporting.py::test_case_0075 [32mPASSED[0m [ 81%]
+[2026-11-01T16:02:14.876Z] tests/unit/test_retry.py::test_case_0076 [32mPASSED[0m [ 82%]
+[2026-11-01T16:02:14.935Z] tests/unit/test_storage.py::test_case_0077 [32mPASSED[0m [ 83%]
+[2026-11-01T16:02:15.434Z] tests/unit/test_worker.py::test_case_0078 [32mPASSED[0m [ 84%]
+[2026-11-01T16:02:15.717Z] tests/unit/test_controller.py::test_case_0079 [32mPASSED[0m [ 85%]
+[2026-11-01T16:02:15.775Z] tests/unit/test_storage.py::test_case_0080 [32mPASSED[0m [ 86%]
+[2026-11-01T16:02:16.277Z] tests/unit/test_cli.py::test_case_0081 [32mPASSED[0m [ 88%]
+[2026-11-01T16:02:16.477Z] [33mDeprecationWarning: datetime.datetime.utcnow() is deprecated[0m
+[2026-11-01T16:02:17.161Z] tests/unit/test_reporting.py::test_case_0082 [32mPASSED[0m [ 89%]
+[2026-11-01T16:02:17.622Z] tests/unit/test_retry.py::test_case_0083 [32mPASSED[0m [ 90%]
+[2026-11-01T16:02:18.168Z] tests/unit/test_config.py::test_case_0084 [32mPASSED[0m [ 91%]
+[2026-11-01T16:02:18.643Z] tests/unit/test_scheduler.py::test_case_0085 [32mPASSED[0m [ 92%]
+[2026-11-01T16:02:18.816Z] tests/unit/test_dispatch.py::test_case_0086 [32mPASSED[0m [ 93%]
+[2026-11-01T16:02:19.148Z] tests/unit/test_plugins.py::test_case_0087 [32mPASSED[0m [ 94%]
+[2026-11-01T16:02:19.216Z] tests/unit/test_models.py::test_case_0088 [32mPASSED[0m [ 95%]
+[2026-11-01T16:02:19.673Z] tests/unit/test_config.py::test_case_0089 [32mPASSED[0m [ 96%]
+[2026-11-01T16:02:20.268Z] tests/unit/test_scheduler.py::test_case_0090 [32mPASSED[0m [ 97%]
+[2026-11-01T16:02:21.087Z] tests/unit/test_config.py::test_case_0091 [32mPASSED[0m [ 98%]
+[2026-11-01T16:02:21.716Z] [31mERROR: script returned exit code 1[0m
+[2026-11-01T16:02:22.553Z] [Pipeline] }
+[2026-11-01T16:02:23.407Z] [Pipeline] // stage
+[2026-11-01T16:02:23.798Z] [Pipeline] End of Pipeline
+[2026-11-01T16:02:24.076Z] Finished: FAILURE

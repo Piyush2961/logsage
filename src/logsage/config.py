@@ -1,0 +1,60 @@
+"""Runtime configuration, loaded from environment variables (prefix ``LOGSAGE_``).
+
+Anthropic settings use the SDK's conventional names (``ANTHROPIC_API_KEY``,
+``ANTHROPIC_MODEL``) so the model can be switched without code changes.
+Secrets are ``SecretStr`` and never have defaults: they come from the environment only.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import AliasChoices, Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="LOGSAGE_", env_file=".env", extra="ignore")
+
+    # LLM
+    anthropic_api_key: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices("ANTHROPIC_API_KEY", "LOGSAGE_ANTHROPIC_API_KEY"),
+    )
+    anthropic_model: str = Field(
+        default="claude-sonnet-5-5",
+        validation_alias=AliasChoices("ANTHROPIC_MODEL", "LOGSAGE_ANTHROPIC_MODEL"),
+    )
+    max_prompt_tokens: int = Field(default=12_000, gt=0)
+    llm_max_retries: int = Field(default=1, ge=0)
+
+    # Triage
+    confidence_threshold: float = Field(default=0.6, ge=0, le=1)
+    top_k: int = Field(default=5, gt=0)
+    rrf_k: int = Field(default=60, gt=0)
+
+    # Embeddings / retrieval
+    embedder_dir: Path = Path("models/all-MiniLM-L6-v2")
+    chroma_dir: Path = Path(".chroma")
+    chroma_collection: str = "incidents"
+
+    # Storage
+    mongo_url: str = "mongodb://localhost:27017"
+    mongo_db: str = "logsage"
+
+    # Sources
+    jenkins_url: str | None = None
+    jenkins_user: str | None = None
+    jenkins_token: SecretStr | None = None
+    github_token: SecretStr | None = None
+    github_repo: str | None = None  # "owner/name"
+
+    # Safety: tools that write (record_fix, GitHub comments) are off unless enabled.
+    enable_write_tools: bool = False
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return a process-wide cached Settings instance."""
+    return Settings()

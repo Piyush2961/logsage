@@ -1,0 +1,358 @@
+2026-11-08 09:00:00,299 INFO  worker-2 | task_id=orx-095680c45610 plugin=pytest_suite queue=orx:tasks:default attempt=1
+2026-11-08 09:00:01,059 INFO  worker-2 | worker-2 claimed task from consumer group orx-workers
+2026-11-08 09:00:01,888 INFO  worker-2 | [36m$ pip install -r requirements.txt[0m
+2026-11-08 09:00:02,475 INFO  worker-2 | Collecting motor==3.6.0
+2026-11-08 09:00:03,283 INFO  worker-2 |   Downloading motor   0%|          | 0/100  Downloading motor  10%|█         | 10/100  Downloading motor  20%|██        | 20/100  Downloading motor  30%|███       | 30/100  Downloading motor  40%|████      | 40/100  Downloading motor  50%|█████     | 50/100  Downloading motor  60%|██████    | 60/100  Downloading motor  70%|███████   | 70/100  Downloading motor  80%|████████  | 80/100  Downloading motor  90%|█████████ | 90/100  Downloading motor 100%|██████████| 100/100
+2026-11-08 09:00:03,822 INFO  worker-2 | Collecting pydantic==2.9.2
+2026-11-08 09:00:03,953 INFO  worker-2 |   Downloading pydantic   0%|          | 0/100  Downloading pydantic  10%|█         | 10/100  Downloading pydantic  20%|██        | 20/100  Downloading pydantic  30%|███       | 30/100  Downloading pydantic  40%|████      | 40/100  Downloading pydantic  50%|█████     | 50/100  Downloading pydantic  60%|██████    | 60/100  Downloading pydantic  70%|███████   | 70/100  Downloading pydantic  80%|████████  | 80/100  Downloading pydantic  90%|█████████ | 90/100  Downloading pydantic 100%|██████████| 100/100
+2026-11-08 09:00:04,192 INFO  worker-2 | Collecting rich==13.8.1
+2026-11-08 09:00:04,840 INFO  worker-2 |   Downloading rich   0%|          | 0/100  Downloading rich  10%|█         | 10/100  Downloading rich  20%|██        | 20/100  Downloading rich  30%|███       | 30/100  Downloading rich  40%|████      | 40/100  Downloading rich  50%|█████     | 50/100  Downloading rich  60%|██████    | 60/100  Downloading rich  70%|███████   | 70/100  Downloading rich  80%|████████  | 80/100  Downloading rich  90%|█████████ | 90/100  Downloading rich 100%|██████████| 100/100
+2026-11-08 09:00:05,136 INFO  worker-2 | Collecting redis==5.0.8
+2026-11-08 09:00:05,771 INFO  worker-2 |   Downloading redis   0%|          | 0/100  Downloading redis  10%|█         | 10/100  Downloading redis  20%|██        | 20/100  Downloading redis  30%|███       | 30/100  Downloading redis  40%|████      | 40/100  Downloading redis  50%|█████     | 50/100  Downloading redis  60%|██████    | 60/100  Downloading redis  70%|███████   | 70/100  Downloading redis  80%|████████  | 80/100  Downloading redis  90%|█████████ | 90/100  Downloading redis 100%|██████████| 100/100
+2026-11-08 09:00:06,574 INFO  worker-2 | Collecting uvicorn==0.30.6
+2026-11-08 09:00:07,246 INFO  worker-2 |   Downloading uvicorn   0%|          | 0/100  Downloading uvicorn  10%|█         | 10/100  Downloading uvicorn  20%|██        | 20/100  Downloading uvicorn  30%|███       | 30/100  Downloading uvicorn  40%|████      | 40/100  Downloading uvicorn  50%|█████     | 50/100  Downloading uvicorn  60%|██████    | 60/100  Downloading uvicorn  70%|███████   | 70/100  Downloading uvicorn  80%|████████  | 80/100  Downloading uvicorn  90%|█████████ | 90/100  Downloading uvicorn 100%|██████████| 100/100
+2026-11-08 09:00:07,393 INFO  worker-2 | Collecting pytest==8.3.3
+2026-11-08 09:00:08,276 INFO  worker-2 |   Downloading pytest   0%|          | 0/100  Downloading pytest  10%|█         | 10/100  Downloading pytest  20%|██        | 20/100  Downloading pytest  30%|███       | 30/100  Downloading pytest  40%|████      | 40/100  Downloading pytest  50%|█████     | 50/100  Downloading pytest  60%|██████    | 60/100  Downloading pytest  70%|███████   | 70/100  Downloading pytest  80%|████████  | 80/100  Downloading pytest  90%|█████████ | 90/100  Downloading pytest 100%|██████████| 100/100
+2026-11-08 09:00:08,534 INFO  worker-2 | Collecting httpx==0.27.2
+2026-11-08 09:00:09,256 INFO  worker-2 |   Downloading httpx   0%|          | 0/100  Downloading httpx  10%|█         | 10/100  Downloading httpx  20%|██        | 20/100  Downloading httpx  30%|███       | 30/100  Downloading httpx  40%|████      | 40/100  Downloading httpx  50%|█████     | 50/100  Downloading httpx  60%|██████    | 60/100  Downloading httpx  70%|███████   | 70/100  Downloading httpx  80%|████████  | 80/100  Downloading httpx  90%|█████████ | 90/100  Downloading httpx 100%|██████████| 100/100
+2026-11-08 09:00:09,414 INFO  worker-2 | Collecting sqlalchemy==2.0.35
+2026-11-08 09:00:10,203 INFO  worker-2 |   Downloading sqlalchemy   0%|          | 0/100  Downloading sqlalchemy  10%|█         | 10/100  Downloading sqlalchemy  20%|██        | 20/100  Downloading sqlalchemy  30%|███       | 30/100  Downloading sqlalchemy  40%|████      | 40/100  Downloading sqlalchemy  50%|█████     | 50/100  Downloading sqlalchemy  60%|██████    | 60/100  Downloading sqlalchemy  70%|███████   | 70/100  Downloading sqlalchemy  80%|████████  | 80/100  Downloading sqlalchemy  90%|█████████ | 90/100  Downloading sqlalchemy 100%|██████████| 100/100
+2026-11-08 09:00:10,426 INFO  worker-2 | [32mSuccessfully installed pydantic==2.9.2 httpx==0.27.2 redis==5.0.8 motor==3.6.0 fastapi==0.115.0 uvicorn==0.30.6 typer==0.12.5 rich==13.8.1 pytest==8.3.3 onnxruntime==1.19.2 numpy==2.1.1 sqlalchemy==2.0.35[0m
+2026-11-08 09:00:10,520 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0000 [32mPASSED[0m [  0%]
+2026-11-08 09:00:10,693 INFO  worker-2 | tests/unit/test_cli.py::test_case_0001 [32mPASSED[0m [  0%]
+2026-11-08 09:00:11,505 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0002 [32mPASSED[0m [  0%]
+2026-11-08 09:00:11,982 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0003 [32mPASSED[0m [  1%]
+2026-11-08 09:00:12,675 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0004 [32mPASSED[0m [  1%]
+2026-11-08 09:00:12,988 INFO  worker-2 | tests/unit/test_models.py::test_case_0005 [32mPASSED[0m [  1%]
+2026-11-08 09:00:13,133 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0006 [32mPASSED[0m [  2%]
+2026-11-08 09:00:13,631 INFO  worker-2 | tests/unit/test_models.py::test_case_0007 [32mPASSED[0m [  2%]
+2026-11-08 09:00:14,031 INFO  worker-2 | tests/unit/test_retry.py::test_case_0008 [32mPASSED[0m [  2%]
+2026-11-08 09:00:14,450 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0009 [32mPASSED[0m [  3%]
+2026-11-08 09:00:14,642 INFO  worker-2 | tests/unit/test_worker.py::test_case_0010 [32mPASSED[0m [  3%]
+2026-11-08 09:00:15,183 INFO  worker-2 | tests/unit/test_storage.py::test_case_0011 [32mPASSED[0m [  3%]
+2026-11-08 09:00:15,597 INFO  worker-2 | tests/unit/test_models.py::test_case_0012 [32mPASSED[0m [  4%]
+2026-11-08 09:00:16,480 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0013 [32mPASSED[0m [  4%]
+2026-11-08 09:00:16,826 INFO  worker-2 | tests/unit/test_retry.py::test_case_0014 [32mPASSED[0m [  4%]
+2026-11-08 09:00:17,139 INFO  worker-2 | tests/unit/test_worker.py::test_case_0015 [32mPASSED[0m [  5%]
+2026-11-08 09:00:17,536 INFO  worker-2 | tests/unit/test_cli.py::test_case_0016 [32mPASSED[0m [  5%]
+2026-11-08 09:00:18,126 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0017 [32mPASSED[0m [  6%]
+2026-11-08 09:00:18,487 INFO  worker-2 | tests/unit/test_controller.py::test_case_0018 [32mPASSED[0m [  6%]
+2026-11-08 09:00:18,804 INFO  worker-2 | tests/unit/test_cli.py::test_case_0019 [32mPASSED[0m [  6%]
+2026-11-08 09:00:18,908 INFO  worker-2 | tests/unit/test_models.py::test_case_0020 [32mPASSED[0m [  7%]
+2026-11-08 09:00:19,657 INFO  worker-2 | tests/unit/test_worker.py::test_case_0021 [32mPASSED[0m [  7%]
+2026-11-08 09:00:20,118 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0022 [32mPASSED[0m [  7%]
+2026-11-08 09:00:20,977 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0023 [32mPASSED[0m [  8%]
+2026-11-08 09:00:21,252 INFO  worker-2 | tests/unit/test_controller.py::test_case_0024 [32mPASSED[0m [  8%]
+2026-11-08 09:00:21,862 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0025 [32mPASSED[0m [  8%]
+2026-11-08 09:00:21,973 INFO  worker-2 | tests/unit/test_models.py::test_case_0026 [32mPASSED[0m [  9%]
+2026-11-08 09:00:22,010 INFO  worker-2 | tests/unit/test_retry.py::test_case_0027 [32mPASSED[0m [  9%]
+2026-11-08 09:00:22,602 INFO  worker-2 | tests/unit/test_cli.py::test_case_0028 [32mPASSED[0m [  9%]
+2026-11-08 09:00:22,885 INFO  worker-2 | tests/unit/test_config.py::test_case_0029 [32mPASSED[0m [ 10%]
+2026-11-08 09:00:23,228 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0030 [32mPASSED[0m [ 10%]
+2026-11-08 09:00:23,932 INFO  worker-2 | tests/unit/test_controller.py::test_case_0031 [32mPASSED[0m [ 10%]
+2026-11-08 09:00:24,607 INFO  worker-2 | tests/unit/test_controller.py::test_case_0032 [32mPASSED[0m [ 11%]
+2026-11-08 09:00:25,241 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0033 [32mPASSED[0m [ 11%]
+2026-11-08 09:00:25,700 INFO  worker-2 | tests/unit/test_retry.py::test_case_0034 [32mPASSED[0m [ 12%]
+2026-11-08 09:00:26,207 INFO  worker-2 | tests/unit/test_models.py::test_case_0035 [32mPASSED[0m [ 12%]
+2026-11-08 09:00:27,096 INFO  worker-2 | tests/unit/test_config.py::test_case_0036 [32mPASSED[0m [ 12%]
+2026-11-08 09:00:27,823 INFO  worker-2 | tests/unit/test_retry.py::test_case_0037 [32mPASSED[0m [ 13%]
+2026-11-08 09:00:28,199 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0038 [32mPASSED[0m [ 13%]
+2026-11-08 09:00:28,232 INFO  worker-2 | tests/unit/test_config.py::test_case_0039 [32mPASSED[0m [ 13%]
+2026-11-08 09:00:28,376 INFO  worker-2 | tests/unit/test_models.py::test_case_0040 [32mPASSED[0m [ 14%]
+2026-11-08 09:00:28,887 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0041 [32mPASSED[0m [ 14%]
+2026-11-08 09:00:29,500 INFO  worker-2 | tests/unit/test_config.py::test_case_0042 [32mPASSED[0m [ 14%]
+2026-11-08 09:00:30,326 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0043 [32mPASSED[0m [ 15%]
+2026-11-08 09:00:30,557 INFO  worker-2 | tests/unit/test_queue.py::test_case_0044 [32mPASSED[0m [ 15%]
+2026-11-08 09:00:31,278 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0045 [32mPASSED[0m [ 15%]
+2026-11-08 09:00:32,062 INFO  worker-2 | tests/unit/test_config.py::test_case_0046 [32mPASSED[0m [ 16%]
+2026-11-08 09:00:32,723 INFO  worker-2 | tests/unit/test_cli.py::test_case_0047 [32mPASSED[0m [ 16%]
+2026-11-08 09:00:33,170 INFO  worker-2 | tests/unit/test_storage.py::test_case_0048 [32mPASSED[0m [ 16%]
+2026-11-08 09:00:33,210 INFO  worker-2 | tests/unit/test_models.py::test_case_0049 [32mPASSED[0m [ 17%]
+2026-11-08 09:00:33,691 INFO  worker-2 | tests/unit/test_cli.py::test_case_0050 [32mPASSED[0m [ 17%]
+2026-11-08 09:00:34,551 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0051 [32mPASSED[0m [ 18%]
+2026-11-08 09:00:35,134 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0052 [32mPASSED[0m [ 18%]
+2026-11-08 09:00:35,912 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0053 [32mPASSED[0m [ 18%]
+2026-11-08 09:00:36,283 INFO  worker-2 | tests/unit/test_controller.py::test_case_0054 [32mPASSED[0m [ 19%]
+2026-11-08 09:00:37,011 INFO  worker-2 | tests/unit/test_worker.py::test_case_0055 [32mPASSED[0m [ 19%]
+2026-11-08 09:00:37,889 INFO  worker-2 | tests/unit/test_worker.py::test_case_0056 [32mPASSED[0m [ 19%]
+2026-11-08 09:00:38,173 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0057 [32mPASSED[0m [ 20%]
+2026-11-08 09:00:38,243 INFO  worker-2 | tests/unit/test_config.py::test_case_0058 [32mPASSED[0m [ 20%]
+2026-11-08 09:00:38,369 INFO  worker-2 | tests/unit/test_controller.py::test_case_0059 [32mPASSED[0m [ 20%]
+2026-11-08 09:00:38,588 INFO  worker-2 | tests/unit/test_controller.py::test_case_0060 [32mPASSED[0m [ 21%]
+2026-11-08 09:00:39,080 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0061 [32mPASSED[0m [ 21%]
+2026-11-08 09:00:39,301 INFO  worker-2 | tests/unit/test_config.py::test_case_0062 [32mPASSED[0m [ 21%]
+2026-11-08 09:00:39,835 INFO  worker-2 | tests/unit/test_retry.py::test_case_0063 [32mPASSED[0m [ 22%]
+2026-11-08 09:00:40,660 INFO  worker-2 | tests/unit/test_storage.py::test_case_0064 [32mPASSED[0m [ 22%]
+2026-11-08 09:00:40,858 INFO  worker-2 | tests/unit/test_queue.py::test_case_0065 [32mPASSED[0m [ 22%]
+2026-11-08 09:00:41,514 INFO  worker-2 | tests/unit/test_config.py::test_case_0066 [32mPASSED[0m [ 23%]
+2026-11-08 09:00:41,992 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0067 [32mPASSED[0m [ 23%]
+2026-11-08 09:00:42,533 INFO  worker-2 | tests/unit/test_controller.py::test_case_0068 [32mPASSED[0m [ 24%]
+2026-11-08 09:00:43,004 INFO  worker-2 | tests/unit/test_storage.py::test_case_0069 [32mPASSED[0m [ 24%]
+2026-11-08 09:00:43,076 INFO  worker-2 | tests/unit/test_retry.py::test_case_0070 [32mPASSED[0m [ 24%]
+2026-11-08 09:00:43,824 INFO  worker-2 | tests/unit/test_config.py::test_case_0071 [32mPASSED[0m [ 25%]
+2026-11-08 09:00:44,694 INFO  worker-2 | tests/unit/test_worker.py::test_case_0072 [32mPASSED[0m [ 25%]
+2026-11-08 09:00:44,768 INFO  worker-2 | tests/unit/test_retry.py::test_case_0073 [32mPASSED[0m [ 25%]
+2026-11-08 09:00:44,840 INFO  worker-2 | tests/unit/test_cli.py::test_case_0074 [32mPASSED[0m [ 26%]
+2026-11-08 09:00:44,989 INFO  worker-2 | tests/unit/test_worker.py::test_case_0075 [32mPASSED[0m [ 26%]
+2026-11-08 09:00:45,455 INFO  worker-2 | tests/unit/test_cli.py::test_case_0076 [32mPASSED[0m [ 26%]
+2026-11-08 09:00:45,914 INFO  worker-2 | tests/unit/test_retry.py::test_case_0077 [32mPASSED[0m [ 27%]
+2026-11-08 09:00:46,205 INFO  worker-2 | tests/unit/test_controller.py::test_case_0078 [32mPASSED[0m [ 27%]
+2026-11-08 09:00:46,727 INFO  worker-2 | tests/unit/test_queue.py::test_case_0079 [32mPASSED[0m [ 27%]
+2026-11-08 09:00:47,234 INFO  worker-2 | tests/unit/test_controller.py::test_case_0080 [32mPASSED[0m [ 28%]
+2026-11-08 09:00:47,321 INFO  worker-2 | tests/unit/test_config.py::test_case_0081 [32mPASSED[0m [ 28%]
+2026-11-08 09:00:47,596 INFO  worker-2 | tests/unit/test_worker.py::test_case_0082 [32mPASSED[0m [ 28%]
+2026-11-08 09:00:47,795 INFO  worker-2 | tests/unit/test_cli.py::test_case_0083 [32mPASSED[0m [ 29%]
+2026-11-08 09:00:48,546 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0084 [32mPASSED[0m [ 29%]
+2026-11-08 09:00:48,782 INFO  worker-2 | tests/unit/test_controller.py::test_case_0085 [32mPASSED[0m [ 30%]
+2026-11-08 09:00:49,481 INFO  worker-2 | tests/unit/test_config.py::test_case_0086 [32mPASSED[0m [ 30%]
+2026-11-08 09:00:49,709 INFO  worker-2 | tests/unit/test_worker.py::test_case_0087 [32mPASSED[0m [ 30%]
+2026-11-08 09:00:50,517 INFO  worker-2 | tests/unit/test_config.py::test_case_0088 [32mPASSED[0m [ 31%]
+2026-11-08 09:00:51,401 INFO  worker-2 | tests/unit/test_retry.py::test_case_0089 [32mPASSED[0m [ 31%]
+2026-11-08 09:00:52,019 INFO  worker-2 | tests/unit/test_controller.py::test_case_0090 [32mPASSED[0m [ 31%]
+2026-11-08 09:00:52,401 INFO  worker-2 | tests/unit/test_worker.py::test_case_0091 [32mPASSED[0m [ 32%]
+2026-11-08 09:00:52,740 INFO  worker-2 | tests/unit/test_models.py::test_case_0092 [32mPASSED[0m [ 32%]
+2026-11-08 09:00:52,896 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0093 [32mPASSED[0m [ 32%]
+2026-11-08 09:00:52,951 INFO  worker-2 | tests/unit/test_cli.py::test_case_0094 [32mPASSED[0m [ 33%]
+2026-11-08 09:00:53,783 INFO  worker-2 | tests/unit/test_config.py::test_case_0095 [32mPASSED[0m [ 33%]
+2026-11-08 09:00:54,142 INFO  worker-2 | tests/unit/test_models.py::test_case_0096 [32mPASSED[0m [ 33%]
+2026-11-08 09:00:54,518 INFO  worker-2 | [33mDeprecationWarning: datetime.datetime.utcnow() is deprecated[0m
+2026-11-08 09:00:55,327 INFO  worker-2 | tests/unit/test_queue.py::test_case_0097 [32mPASSED[0m [ 34%]
+2026-11-08 09:00:55,955 INFO  worker-2 | tests/unit/test_cli.py::test_case_0098 [32mPASSED[0m [ 34%]
+2026-11-08 09:00:55,969 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0099 [32mPASSED[0m [ 34%]
+2026-11-08 09:00:56,364 INFO  worker-2 | tests/unit/test_config.py::test_case_0100 [32mPASSED[0m [ 35%]
+2026-11-08 09:00:56,519 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0101 [32mPASSED[0m [ 35%]
+2026-11-08 09:00:56,979 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0102 [32mPASSED[0m [ 36%]
+2026-11-08 09:00:57,833 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0103 [32mPASSED[0m [ 36%]
+2026-11-08 09:00:58,241 INFO  worker-2 | tests/unit/test_retry.py::test_case_0104 [32mPASSED[0m [ 36%]
+2026-11-08 09:00:59,099 INFO  worker-2 | tests/unit/test_storage.py::test_case_0105 [32mPASSED[0m [ 37%]
+2026-11-08 09:00:59,727 INFO  worker-2 | tests/unit/test_worker.py::test_case_0106 [32mPASSED[0m [ 37%]
+2026-11-08 09:01:00,273 INFO  worker-2 | tests/unit/test_storage.py::test_case_0107 [32mPASSED[0m [ 37%]
+2026-11-08 09:01:01,160 INFO  worker-2 | tests/unit/test_config.py::test_case_0108 [32mPASSED[0m [ 38%]
+2026-11-08 09:01:01,405 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0109 [32mPASSED[0m [ 38%]
+2026-11-08 09:01:01,549 INFO  worker-2 | tests/unit/test_models.py::test_case_0110 [32mPASSED[0m [ 38%]
+2026-11-08 09:01:02,172 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0111 [32mPASSED[0m [ 39%]
+2026-11-08 09:01:02,818 INFO  worker-2 | tests/unit/test_storage.py::test_case_0112 [32mPASSED[0m [ 39%]
+2026-11-08 09:01:02,844 INFO  worker-2 | tests/unit/test_queue.py::test_case_0113 [32mPASSED[0m [ 39%]
+2026-11-08 09:01:03,600 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0114 [32mPASSED[0m [ 40%]
+2026-11-08 09:01:04,165 INFO  worker-2 | tests/unit/test_worker.py::test_case_0115 [32mPASSED[0m [ 40%]
+2026-11-08 09:01:04,636 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0116 [32mPASSED[0m [ 40%]
+2026-11-08 09:01:05,020 INFO  worker-2 | tests/unit/test_worker.py::test_case_0117 [32mPASSED[0m [ 41%]
+2026-11-08 09:01:05,727 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0118 [32mPASSED[0m [ 41%]
+2026-11-08 09:01:05,817 INFO  worker-2 | tests/unit/test_storage.py::test_case_0119 [32mPASSED[0m [ 42%]
+2026-11-08 09:01:06,366 INFO  worker-2 | tests/unit/test_retry.py::test_case_0120 [32mPASSED[0m [ 42%]
+2026-11-08 09:01:07,247 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0121 [32mPASSED[0m [ 42%]
+2026-11-08 09:01:07,315 INFO  worker-2 | tests/unit/test_queue.py::test_case_0122 [32mPASSED[0m [ 43%]
+2026-11-08 09:01:08,174 INFO  worker-2 | tests/unit/test_models.py::test_case_0123 [32mPASSED[0m [ 43%]
+2026-11-08 09:01:08,523 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0124 [32mPASSED[0m [ 43%]
+2026-11-08 09:01:09,303 INFO  worker-2 | tests/unit/test_cli.py::test_case_0125 [32mPASSED[0m [ 44%]
+2026-11-08 09:01:09,487 INFO  worker-2 | tests/unit/test_models.py::test_case_0126 [32mPASSED[0m [ 44%]
+2026-11-08 09:01:09,511 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0127 [32mPASSED[0m [ 44%]
+2026-11-08 09:01:09,759 INFO  worker-2 | tests/unit/test_config.py::test_case_0128 [32mPASSED[0m [ 45%]
+2026-11-08 09:01:10,538 INFO  worker-2 | tests/unit/test_queue.py::test_case_0129 [32mPASSED[0m [ 45%]
+2026-11-08 09:01:11,412 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0130 [32mPASSED[0m [ 45%]
+2026-11-08 09:01:11,460 INFO  worker-2 | tests/unit/test_worker.py::test_case_0131 [32mPASSED[0m [ 46%]
+2026-11-08 09:01:11,918 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0132 [32mPASSED[0m [ 46%]
+2026-11-08 09:01:12,321 INFO  worker-2 | tests/unit/test_config.py::test_case_0133 [32mPASSED[0m [ 46%]
+2026-11-08 09:01:13,058 INFO  worker-2 | tests/unit/test_storage.py::test_case_0134 [32mPASSED[0m [ 47%]
+2026-11-08 09:01:13,475 INFO  worker-2 | tests/unit/test_storage.py::test_case_0135 [32mPASSED[0m [ 47%]
+2026-11-08 09:01:13,838 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0136 [32mPASSED[0m [ 48%]
+2026-11-08 09:01:14,511 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0137 [32mPASSED[0m [ 48%]
+2026-11-08 09:01:14,642 INFO  worker-2 | tests/unit/test_models.py::test_case_0138 [32mPASSED[0m [ 48%]
+2026-11-08 09:01:15,365 INFO  worker-2 | tests/unit/test_config.py::test_case_0139 [32mPASSED[0m [ 49%]
+2026-11-08 09:01:15,662 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0140 [32mPASSED[0m [ 49%]
+2026-11-08 09:01:16,363 INFO  worker-2 | tests/unit/test_controller.py::test_case_0141 [32mPASSED[0m [ 49%]
+2026-11-08 09:01:16,657 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0142 [32mPASSED[0m [ 50%]
+2026-11-08 09:01:16,812 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0143 [32mPASSED[0m [ 50%]
+2026-11-08 09:01:16,907 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0144 [32mPASSED[0m [ 50%]
+2026-11-08 09:01:17,521 INFO  worker-2 | tests/unit/test_cli.py::test_case_0145 [32mPASSED[0m [ 51%]
+2026-11-08 09:01:17,971 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0146 [32mPASSED[0m [ 51%]
+2026-11-08 09:01:18,542 INFO  worker-2 | tests/unit/test_queue.py::test_case_0147 [32mPASSED[0m [ 51%]
+2026-11-08 09:01:19,356 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0148 [32mPASSED[0m [ 52%]
+2026-11-08 09:01:19,952 INFO  worker-2 | tests/unit/test_models.py::test_case_0149 [32mPASSED[0m [ 52%]
+2026-11-08 09:01:20,127 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0150 [32mPASSED[0m [ 53%]
+2026-11-08 09:01:20,575 INFO  worker-2 | tests/unit/test_models.py::test_case_0151 [32mPASSED[0m [ 53%]
+2026-11-08 09:01:20,918 INFO  worker-2 | tests/unit/test_storage.py::test_case_0152 [32mPASSED[0m [ 53%]
+2026-11-08 09:01:21,582 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0153 [32mPASSED[0m [ 54%]
+2026-11-08 09:01:21,739 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0154 [32mPASSED[0m [ 54%]
+2026-11-08 09:01:22,116 INFO  worker-2 | tests/unit/test_models.py::test_case_0155 [32mPASSED[0m [ 54%]
+2026-11-08 09:01:22,876 INFO  worker-2 | tests/unit/test_storage.py::test_case_0156 [32mPASSED[0m [ 55%]
+2026-11-08 09:01:23,607 INFO  worker-2 | tests/unit/test_controller.py::test_case_0157 [32mPASSED[0m [ 55%]
+2026-11-08 09:01:23,643 INFO  worker-2 | tests/unit/test_queue.py::test_case_0158 [32mPASSED[0m [ 55%]
+2026-11-08 09:01:24,265 INFO  worker-2 | tests/unit/test_queue.py::test_case_0159 [32mPASSED[0m [ 56%]
+2026-11-08 09:01:24,502 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0160 [32mPASSED[0m [ 56%]
+2026-11-08 09:01:25,166 INFO  worker-2 | tests/unit/test_queue.py::test_case_0161 [32mPASSED[0m [ 56%]
+2026-11-08 09:01:25,468 INFO  worker-2 | tests/unit/test_cli.py::test_case_0162 [32mPASSED[0m [ 57%]
+2026-11-08 09:01:25,893 INFO  worker-2 | tests/unit/test_models.py::test_case_0163 [32mPASSED[0m [ 57%]
+2026-11-08 09:01:26,323 INFO  worker-2 | tests/unit/test_retry.py::test_case_0164 [32mPASSED[0m [ 57%]
+2026-11-08 09:01:26,411 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0165 [32mPASSED[0m [ 58%]
+2026-11-08 09:01:27,125 INFO  worker-2 | tests/unit/test_config.py::test_case_0166 [32mPASSED[0m [ 58%]
+2026-11-08 09:01:27,370 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0167 [32mPASSED[0m [ 59%]
+2026-11-08 09:01:27,973 INFO  worker-2 | tests/unit/test_worker.py::test_case_0168 [32mPASSED[0m [ 59%]
+2026-11-08 09:01:28,054 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0169 [32mPASSED[0m [ 59%]
+2026-11-08 09:01:28,824 INFO  worker-2 | tests/unit/test_config.py::test_case_0170 [32mPASSED[0m [ 60%]
+2026-11-08 09:01:28,835 INFO  worker-2 | tests/unit/test_config.py::test_case_0171 [32mPASSED[0m [ 60%]
+2026-11-08 09:01:29,428 INFO  worker-2 | tests/unit/test_controller.py::test_case_0172 [32mPASSED[0m [ 60%]
+2026-11-08 09:01:29,471 INFO  worker-2 | tests/unit/test_cli.py::test_case_0173 [32mPASSED[0m [ 61%]
+2026-11-08 09:01:30,168 INFO  worker-2 | tests/unit/test_controller.py::test_case_0174 [32mPASSED[0m [ 61%]
+2026-11-08 09:01:30,564 INFO  worker-2 | tests/unit/test_retry.py::test_case_0175 [32mPASSED[0m [ 61%]
+2026-11-08 09:01:30,794 INFO  worker-2 | tests/unit/test_controller.py::test_case_0176 [32mPASSED[0m [ 62%]
+2026-11-08 09:01:31,078 INFO  worker-2 | tests/unit/test_models.py::test_case_0177 [32mPASSED[0m [ 62%]
+2026-11-08 09:01:31,525 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0178 [32mPASSED[0m [ 62%]
+2026-11-08 09:01:32,115 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0179 [32mPASSED[0m [ 63%]
+2026-11-08 09:01:32,942 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0180 [32mPASSED[0m [ 63%]
+2026-11-08 09:01:33,706 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0181 [32mPASSED[0m [ 63%]
+2026-11-08 09:01:34,442 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0182 [32mPASSED[0m [ 64%]
+2026-11-08 09:01:34,988 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0183 [32mPASSED[0m [ 64%]
+2026-11-08 09:01:35,398 INFO  worker-2 | tests/unit/test_cli.py::test_case_0184 [32mPASSED[0m [ 65%]
+2026-11-08 09:01:36,169 INFO  worker-2 | tests/unit/test_worker.py::test_case_0185 [32mPASSED[0m [ 65%]
+2026-11-08 09:01:36,940 INFO  worker-2 | tests/unit/test_worker.py::test_case_0186 [32mPASSED[0m [ 65%]
+2026-11-08 09:01:37,589 INFO  worker-2 | tests/unit/test_retry.py::test_case_0187 [32mPASSED[0m [ 66%]
+2026-11-08 09:01:38,190 INFO  worker-2 | tests/unit/test_worker.py::test_case_0188 [32mPASSED[0m [ 66%]
+2026-11-08 09:01:38,609 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0189 [32mPASSED[0m [ 66%]
+2026-11-08 09:01:38,674 INFO  worker-2 | tests/unit/test_worker.py::test_case_0190 [32mPASSED[0m [ 67%]
+2026-11-08 09:01:39,362 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0191 [32mPASSED[0m [ 67%]
+2026-11-08 09:01:39,585 INFO  worker-2 | tests/unit/test_retry.py::test_case_0192 [32mPASSED[0m [ 67%]
+2026-11-08 09:01:39,643 INFO  worker-2 | tests/unit/test_storage.py::test_case_0193 [32mPASSED[0m [ 68%]
+2026-11-08 09:01:40,419 INFO  worker-2 | tests/unit/test_config.py::test_case_0194 [32mPASSED[0m [ 68%]
+2026-11-08 09:01:40,457 INFO  worker-2 | tests/unit/test_config.py::test_case_0195 [32mPASSED[0m [ 68%]
+2026-11-08 09:01:40,792 INFO  worker-2 | [33mDeprecationWarning: datetime.datetime.utcnow() is deprecated[0m
+2026-11-08 09:01:40,831 INFO  worker-2 | tests/unit/test_models.py::test_case_0196 [32mPASSED[0m [ 69%]
+2026-11-08 09:01:41,561 INFO  worker-2 | tests/unit/test_worker.py::test_case_0197 [32mPASSED[0m [ 69%]
+2026-11-08 09:01:41,999 INFO  worker-2 | tests/unit/test_retry.py::test_case_0198 [32mPASSED[0m [ 69%]
+2026-11-08 09:01:42,523 INFO  worker-2 | tests/unit/test_config.py::test_case_0199 [32mPASSED[0m [ 70%]
+2026-11-08 09:01:42,817 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0200 [32mPASSED[0m [ 70%]
+2026-11-08 09:01:43,336 INFO  worker-2 | tests/unit/test_cli.py::test_case_0201 [32mPASSED[0m [ 71%]
+2026-11-08 09:01:43,343 INFO  worker-2 | tests/unit/test_controller.py::test_case_0202 [32mPASSED[0m [ 71%]
+2026-11-08 09:01:44,145 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0203 [32mPASSED[0m [ 71%]
+2026-11-08 09:01:44,710 INFO  worker-2 | tests/unit/test_models.py::test_case_0204 [32mPASSED[0m [ 72%]
+2026-11-08 09:01:44,719 INFO  worker-2 | tests/unit/test_config.py::test_case_0205 [32mPASSED[0m [ 72%]
+2026-11-08 09:01:44,904 INFO  worker-2 | tests/unit/test_cli.py::test_case_0206 [32mPASSED[0m [ 72%]
+2026-11-08 09:01:45,403 INFO  worker-2 | tests/unit/test_controller.py::test_case_0207 [32mPASSED[0m [ 73%]
+2026-11-08 09:01:45,450 INFO  worker-2 | tests/unit/test_cli.py::test_case_0208 [32mPASSED[0m [ 73%]
+2026-11-08 09:01:46,028 INFO  worker-2 | tests/unit/test_config.py::test_case_0209 [32mPASSED[0m [ 73%]
+2026-11-08 09:01:46,052 INFO  worker-2 | tests/unit/test_retry.py::test_case_0210 [32mPASSED[0m [ 74%]
+2026-11-08 09:01:46,635 INFO  worker-2 | [33mDeprecationWarning: datetime.datetime.utcnow() is deprecated[0m
+2026-11-08 09:01:47,217 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0211 [32mPASSED[0m [ 74%]
+2026-11-08 09:01:47,843 INFO  worker-2 | tests/unit/test_models.py::test_case_0212 [32mPASSED[0m [ 74%]
+2026-11-08 09:01:48,516 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0213 [32mPASSED[0m [ 75%]
+2026-11-08 09:01:49,385 INFO  worker-2 | tests/unit/test_config.py::test_case_0214 [32mPASSED[0m [ 75%]
+2026-11-08 09:01:50,092 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0215 [32mPASSED[0m [ 75%]
+2026-11-08 09:01:50,445 INFO  worker-2 | tests/unit/test_config.py::test_case_0216 [32mPASSED[0m [ 76%]
+2026-11-08 09:01:50,837 INFO  worker-2 | tests/unit/test_models.py::test_case_0217 [32mPASSED[0m [ 76%]
+2026-11-08 09:01:51,009 INFO  worker-2 | tests/unit/test_queue.py::test_case_0218 [32mPASSED[0m [ 77%]
+2026-11-08 09:01:51,190 INFO  worker-2 | tests/unit/test_storage.py::test_case_0219 [32mPASSED[0m [ 77%]
+2026-11-08 09:01:51,798 INFO  worker-2 | tests/unit/test_cli.py::test_case_0220 [32mPASSED[0m [ 77%]
+2026-11-08 09:01:52,500 INFO  worker-2 | tests/unit/test_worker.py::test_case_0221 [32mPASSED[0m [ 78%]
+2026-11-08 09:01:53,182 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0222 [32mPASSED[0m [ 78%]
+2026-11-08 09:01:53,196 INFO  worker-2 | tests/unit/test_cli.py::test_case_0223 [32mPASSED[0m [ 78%]
+2026-11-08 09:01:53,553 INFO  worker-2 | tests/unit/test_worker.py::test_case_0224 [32mPASSED[0m [ 79%]
+2026-11-08 09:01:54,203 INFO  worker-2 | tests/unit/test_config.py::test_case_0225 [32mPASSED[0m [ 79%]
+2026-11-08 09:01:54,935 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0226 [32mPASSED[0m [ 79%]
+2026-11-08 09:01:55,653 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0227 [32mPASSED[0m [ 80%]
+2026-11-08 09:01:56,198 INFO  worker-2 | tests/unit/test_queue.py::test_case_0228 [32mPASSED[0m [ 80%]
+2026-11-08 09:01:56,241 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0229 [32mPASSED[0m [ 80%]
+2026-11-08 09:01:56,759 INFO  worker-2 | tests/unit/test_queue.py::test_case_0230 [32mPASSED[0m [ 81%]
+2026-11-08 09:01:57,110 INFO  worker-2 | tests/unit/test_storage.py::test_case_0231 [32mPASSED[0m [ 81%]
+2026-11-08 09:01:57,478 INFO  worker-2 | tests/unit/test_models.py::test_case_0232 [32mPASSED[0m [ 81%]
+2026-11-08 09:01:58,101 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0233 [32mPASSED[0m [ 82%]
+2026-11-08 09:01:58,622 INFO  worker-2 | tests/unit/test_storage.py::test_case_0234 [32mPASSED[0m [ 82%]
+2026-11-08 09:01:59,245 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0235 [32mPASSED[0m [ 83%]
+2026-11-08 09:01:59,528 INFO  worker-2 | tests/unit/test_worker.py::test_case_0236 [32mPASSED[0m [ 83%]
+2026-11-08 09:02:00,299 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0237 [32mPASSED[0m [ 83%]
+2026-11-08 09:02:00,699 INFO  worker-2 | tests/unit/test_cli.py::test_case_0238 [32mPASSED[0m [ 84%]
+2026-11-08 09:02:00,871 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0239 [32mPASSED[0m [ 84%]
+2026-11-08 09:02:01,465 INFO  worker-2 | tests/unit/test_retry.py::test_case_0240 [32mPASSED[0m [ 84%]
+2026-11-08 09:02:01,726 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0241 [32mPASSED[0m [ 85%]
+2026-11-08 09:02:02,354 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0242 [32mPASSED[0m [ 85%]
+2026-11-08 09:02:02,844 INFO  worker-2 | tests/unit/test_worker.py::test_case_0243 [32mPASSED[0m [ 85%]
+2026-11-08 09:02:03,269 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0244 [32mPASSED[0m [ 86%]
+2026-11-08 09:02:03,828 INFO  worker-2 | tests/unit/test_cli.py::test_case_0245 [32mPASSED[0m [ 86%]
+2026-11-08 09:02:04,629 INFO  worker-2 | tests/unit/test_retry.py::test_case_0246 [32mPASSED[0m [ 86%]
+2026-11-08 09:02:04,727 INFO  worker-2 | tests/unit/test_storage.py::test_case_0247 [32mPASSED[0m [ 87%]
+2026-11-08 09:02:04,925 INFO  worker-2 | tests/unit/test_models.py::test_case_0248 [32mPASSED[0m [ 87%]
+2026-11-08 09:02:04,986 INFO  worker-2 | tests/unit/test_worker.py::test_case_0249 [32mPASSED[0m [ 87%]
+2026-11-08 09:02:05,337 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0250 [32mPASSED[0m [ 88%]
+2026-11-08 09:02:05,355 INFO  worker-2 | tests/unit/test_controller.py::test_case_0251 [32mPASSED[0m [ 88%]
+2026-11-08 09:02:06,206 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0252 [32mPASSED[0m [ 89%]
+2026-11-08 09:02:06,251 INFO  worker-2 | [33mDeprecationWarning: datetime.datetime.utcnow() is deprecated[0m
+2026-11-08 09:02:06,880 INFO  worker-2 | tests/unit/test_queue.py::test_case_0253 [32mPASSED[0m [ 89%]
+2026-11-08 09:02:07,256 INFO  worker-2 | tests/unit/test_storage.py::test_case_0254 [32mPASSED[0m [ 89%]
+2026-11-08 09:02:07,286 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0255 [32mPASSED[0m [ 90%]
+2026-11-08 09:02:07,688 INFO  worker-2 | tests/unit/test_retry.py::test_case_0256 [32mPASSED[0m [ 90%]
+2026-11-08 09:02:08,439 INFO  worker-2 | tests/unit/test_storage.py::test_case_0257 [32mPASSED[0m [ 90%]
+2026-11-08 09:02:09,130 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0258 [32mPASSED[0m [ 91%]
+2026-11-08 09:02:10,022 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0259 [32mPASSED[0m [ 91%]
+2026-11-08 09:02:10,540 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0260 [32mPASSED[0m [ 91%]
+2026-11-08 09:02:10,823 INFO  worker-2 | tests/unit/test_storage.py::test_case_0261 [32mPASSED[0m [ 92%]
+2026-11-08 09:02:11,147 INFO  worker-2 | tests/unit/test_storage.py::test_case_0262 [32mPASSED[0m [ 92%]
+2026-11-08 09:02:11,291 INFO  worker-2 | tests/unit/test_cli.py::test_case_0263 [32mPASSED[0m [ 92%]
+2026-11-08 09:02:12,041 INFO  worker-2 | tests/unit/test_storage.py::test_case_0264 [32mPASSED[0m [ 93%]
+2026-11-08 09:02:12,296 INFO  worker-2 | tests/unit/test_storage.py::test_case_0265 [32mPASSED[0m [ 93%]
+2026-11-08 09:02:13,053 INFO  worker-2 | tests/unit/test_queue.py::test_case_0266 [32mPASSED[0m [ 93%]
+2026-11-08 09:02:13,575 INFO  worker-2 | tests/unit/test_cli.py::test_case_0267 [32mPASSED[0m [ 94%]
+2026-11-08 09:02:13,591 INFO  worker-2 | tests/unit/test_controller.py::test_case_0268 [32mPASSED[0m [ 94%]
+2026-11-08 09:02:14,316 INFO  worker-2 | tests/unit/test_worker.py::test_case_0269 [32mPASSED[0m [ 95%]
+2026-11-08 09:02:14,359 INFO  worker-2 | tests/unit/test_controller.py::test_case_0270 [32mPASSED[0m [ 95%]
+2026-11-08 09:02:14,594 INFO  worker-2 | tests/unit/test_cli.py::test_case_0271 [32mPASSED[0m [ 95%]
+2026-11-08 09:02:15,316 INFO  worker-2 | tests/unit/test_reporting.py::test_case_0272 [32mPASSED[0m [ 96%]
+2026-11-08 09:02:15,955 INFO  worker-2 | tests/unit/test_controller.py::test_case_0273 [32mPASSED[0m [ 96%]
+2026-11-08 09:02:16,766 INFO  worker-2 | tests/unit/test_models.py::test_case_0274 [32mPASSED[0m [ 96%]
+2026-11-08 09:02:17,343 INFO  worker-2 | tests/unit/test_models.py::test_case_0275 [32mPASSED[0m [ 97%]
+2026-11-08 09:02:17,910 INFO  worker-2 | tests/unit/test_queue.py::test_case_0276 [32mPASSED[0m [ 97%]
+2026-11-08 09:02:18,786 INFO  worker-2 | tests/unit/test_storage.py::test_case_0277 [32mPASSED[0m [ 97%]
+2026-11-08 09:02:19,039 INFO  worker-2 | tests/unit/test_retry.py::test_case_0278 [32mPASSED[0m [ 98%]
+2026-11-08 09:02:19,395 INFO  worker-2 | tests/unit/test_config.py::test_case_0279 [32mPASSED[0m [ 98%]
+2026-11-08 09:02:19,830 INFO  worker-2 | tests/unit/test_storage.py::test_case_0280 [32mPASSED[0m [ 98%]
+2026-11-08 09:02:20,176 INFO  worker-2 | tests/unit/test_queue.py::test_case_0281 [32mPASSED[0m [ 99%]
+2026-11-08 09:02:20,566 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0282 [32mPASSED[0m [ 99%]
+2026-11-08 09:02:20,791 INFO  worker-2 | [benchmark] model=resnet50-v2.onnx provider=CPUExecutionProvider batch=8
+2026-11-08 09:02:21,599 INFO  worker-2 | Traceback (most recent call last):
+2026-11-08 09:02:21,696 INFO  worker-2 |   File "/opt/orchestrix/plugins/onnx_bench/bench.py", line 52, in run_once
+2026-11-08 09:02:21,860 INFO  worker-2 |     outputs = self.session.run(None, {"input": batch})
+2026-11-08 09:02:22,260 INFO  worker-2 |   File "/opt/orchestrix/.venv/lib/python3.12/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py", line 220, in run
+2026-11-08 09:02:22,767 INFO  worker-2 |     return self._sess.run(output_names, input_feed, run_options)
+2026-11-08 09:02:22,802 INFO  worker-2 | [31monnxruntime.capi.onnxruntime_pybind11_state.InvalidArgument: [ONNXRuntimeError] : 2 : INVALID_ARGUMENT : Got invalid dimensions for input: input for the following indices index: 2 Got: 256 Expected: 224[0m
+2026-11-08 09:02:22,946 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0000 [32mPASSED[0m [  0%]
+2026-11-08 09:02:23,270 INFO  worker-2 | tests/unit/test_worker.py::test_case_0001 [32mPASSED[0m [  2%]
+2026-11-08 09:02:23,965 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0002 [32mPASSED[0m [  4%]
+2026-11-08 09:02:24,762 INFO  worker-2 | tests/unit/test_queue.py::test_case_0003 [32mPASSED[0m [  6%]
+2026-11-08 09:02:25,215 INFO  worker-2 | tests/unit/test_queue.py::test_case_0004 [32mPASSED[0m [  9%]
+2026-11-08 09:02:25,330 INFO  worker-2 | tests/unit/test_queue.py::test_case_0005 [32mPASSED[0m [ 11%]
+2026-11-08 09:02:25,932 INFO  worker-2 | tests/unit/test_cli.py::test_case_0006 [32mPASSED[0m [ 13%]
+2026-11-08 09:02:26,706 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0007 [32mPASSED[0m [ 16%]
+2026-11-08 09:02:27,408 INFO  worker-2 | tests/unit/test_models.py::test_case_0008 [32mPASSED[0m [ 18%]
+2026-11-08 09:02:27,527 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0009 [32mPASSED[0m [ 20%]
+2026-11-08 09:02:27,595 INFO  worker-2 | tests/unit/test_worker.py::test_case_0010 [32mPASSED[0m [ 23%]
+2026-11-08 09:02:27,890 INFO  worker-2 | tests/unit/test_models.py::test_case_0011 [32mPASSED[0m [ 25%]
+2026-11-08 09:02:28,717 INFO  worker-2 | tests/unit/test_controller.py::test_case_0012 [32mPASSED[0m [ 27%]
+2026-11-08 09:02:28,755 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0013 [32mPASSED[0m [ 30%]
+2026-11-08 09:02:29,146 INFO  worker-2 | tests/unit/test_models.py::test_case_0014 [32mPASSED[0m [ 32%]
+2026-11-08 09:02:29,918 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0015 [32mPASSED[0m [ 34%]
+2026-11-08 09:02:30,288 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0016 [32mPASSED[0m [ 37%]
+2026-11-08 09:02:30,355 INFO  worker-2 | tests/unit/test_plugins.py::test_case_0017 [32mPASSED[0m [ 39%]
+2026-11-08 09:02:30,601 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0018 [32mPASSED[0m [ 41%]
+2026-11-08 09:02:31,252 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0019 [32mPASSED[0m [ 44%]
+2026-11-08 09:02:31,685 INFO  worker-2 | tests/unit/test_storage.py::test_case_0020 [32mPASSED[0m [ 46%]
+2026-11-08 09:02:31,913 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0021 [32mPASSED[0m [ 48%]
+2026-11-08 09:02:32,216 INFO  worker-2 | tests/unit/test_cli.py::test_case_0022 [32mPASSED[0m [ 51%]
+2026-11-08 09:02:32,465 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0023 [32mPASSED[0m [ 53%]
+2026-11-08 09:02:33,147 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0024 [32mPASSED[0m [ 55%]
+2026-11-08 09:02:33,165 INFO  worker-2 | tests/unit/test_config.py::test_case_0025 [32mPASSED[0m [ 58%]
+2026-11-08 09:02:33,968 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0026 [32mPASSED[0m [ 60%]
+2026-11-08 09:02:34,800 INFO  worker-2 | tests/unit/test_cli.py::test_case_0027 [32mPASSED[0m [ 62%]
+2026-11-08 09:02:35,206 INFO  worker-2 | tests/unit/test_queue.py::test_case_0028 [32mPASSED[0m [ 65%]
+2026-11-08 09:02:35,919 INFO  worker-2 | tests/unit/test_worker.py::test_case_0029 [32mPASSED[0m [ 67%]
+2026-11-08 09:02:36,139 INFO  worker-2 | tests/unit/test_cli.py::test_case_0030 [32mPASSED[0m [ 69%]
+2026-11-08 09:02:36,808 INFO  worker-2 | tests/unit/test_scheduler.py::test_case_0031 [32mPASSED[0m [ 72%]
+2026-11-08 09:02:36,951 INFO  worker-2 | tests/unit/test_controller.py::test_case_0032 [32mPASSED[0m [ 74%]
+2026-11-08 09:02:36,987 INFO  worker-2 | tests/unit/test_storage.py::test_case_0033 [32mPASSED[0m [ 76%]
+2026-11-08 09:02:37,865 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0034 [32mPASSED[0m [ 79%]
+2026-11-08 09:02:38,052 INFO  worker-2 | tests/unit/test_cli.py::test_case_0035 [32mPASSED[0m [ 81%]
+2026-11-08 09:02:38,913 INFO  worker-2 | tests/unit/test_worker.py::test_case_0036 [32mPASSED[0m [ 83%]
+2026-11-08 09:02:39,719 INFO  worker-2 | tests/unit/test_storage.py::test_case_0037 [32mPASSED[0m [ 86%]
+2026-11-08 09:02:40,213 INFO  worker-2 | tests/unit/test_dispatch.py::test_case_0038 [32mPASSED[0m [ 88%]
+2026-11-08 09:02:40,670 INFO  worker-2 | tests/unit/test_queue.py::test_case_0039 [32mPASSED[0m [ 90%]
+2026-11-08 09:02:41,349 INFO  worker-2 | tests/unit/test_queue.py::test_case_0040 [32mPASSED[0m [ 93%]
+2026-11-08 09:02:42,043 INFO  worker-2 | tests/unit/test_cli.py::test_case_0041 [32mPASSED[0m [ 95%]
+2026-11-08 09:02:42,152 INFO  worker-2 | tests/unit/test_cli.py::test_case_0042 [32mPASSED[0m [ 97%]
+2026-11-08 09:02:42,705 INFO  worker-2 | task finished status=FAILED exit_code=1
