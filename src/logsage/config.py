@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     max_prompt_tokens: int = Field(default=12_000, gt=0)
     llm_max_retries: int = Field(default=1, ge=0)
 
+    # Extraction
+    extract_context_lines: int = Field(default=30, ge=0)
+    extract_max_lines: int = Field(default=300, gt=0)
+
     # Triage
     confidence_threshold: float = Field(default=0.6, ge=0, le=1)
     top_k: int = Field(default=5, gt=0)

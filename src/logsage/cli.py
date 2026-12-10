@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+from typing import Annotated
+
 import typer
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 from logsage import __version__
 from logsage.config import get_settings
+from logsage.ingest.extractor import extract as extract_log
 
 app = typer.Typer(help="LogSage: GenAI CI-failure triage.", no_args_is_help=True)
 console = Console()
@@ -26,6 +32,51 @@ def config() -> None:
     for name, value in get_settings().model_dump().items():
         table.add_row(name, str(value))  # SecretStr dumps as '**********'
     console.print(table)
+
+
+@app.command()
+def extract(
+    path: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+    context: Annotated[int | None, typer.Option(help="Context lines around each error.")] = None,
+    max_lines: Annotated[int | None, typer.Option(help="Line budget for all blocks.")] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Emit JSON instead of text.")] = False,
+) -> None:
+    """Clean a log file and print its error blocks and primary signature."""
+    settings = get_settings()
+    ex = extract_log(
+        path.read_text(encoding="utf-8", errors="replace"),
+        context=settings.extract_context_lines if context is None else context,
+        max_lines=settings.extract_max_lines if max_lines is None else max_lines,
+    )
+    primary = ex.primary
+    if as_json:
+        payload = {
+            "raw_lines": ex.raw_line_count,
+            "clean_lines": ex.clean_line_count,
+            "extracted_lines": ex.line_count,
+            "primary_signature": primary.signature if primary else None,
+            "blocks": [
+                {
+                    "start": b.start,
+                    "end": b.end,
+                    "kind": b.kind.name,
+                    "signature": b.signature,
+                    "text": b.text,
+                }
+                for b in ex.blocks
+            ],
+        }
+        typer.echo(json.dumps(payload, indent=2))
+        return
+    console.print(
+        f"[bold]{path.name}[/]: {ex.raw_line_count} raw -> {ex.clean_line_count} clean -> "
+        f"{ex.line_count} extracted lines in {len(ex.blocks)} block(s)"
+    )
+    if primary:
+        console.print(f"[bold]primary signature:[/] {escape(primary.signature)}", highlight=False)
+    for b in ex.blocks:
+        console.rule(f"{b.kind.name}  lines {b.start}-{b.end}")
+        console.print(b.text, markup=False, highlight=False)
 
 
 if __name__ == "__main__":

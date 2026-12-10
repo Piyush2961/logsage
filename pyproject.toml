@@ -41,6 +41,9 @@ src = ["src", "tests", "scripts"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "ASYNC"]
 
+# "×" is the repeat marker the cleaner emits ("line [×120]").
+allowed-confusables = ["×"]
+
 [tool.ruff.lint.per-file-ignores]
 # Scenario blocks are verbatim log text; wrapping them would make the logs unrealistic.
 "scripts/generate_sample_logs.py" = ["E501"]
