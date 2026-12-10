@@ -74,6 +74,7 @@ class Settings(BaseSettings):
     jenkins_token: SecretStr | None = None
     github_token: SecretStr | None = None
     github_repo: str | None = None  # "owner/name"
+    orchestrix_url: str | None = None  # Orchestrix controller, e.g. http://localhost:8000
 
     # MCP: log files the server may read (paths outside these are refused). JSON list in env.
     mcp_log_roots: list[Path] = Field(default_factory=lambda: [Path(".")])

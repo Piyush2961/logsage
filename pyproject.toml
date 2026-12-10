@@ -19,9 +19,10 @@ dependencies = [
     "uvicorn>=0.56.0",
     "pymongo>=4.20.2",
     "mcp>=2.3.0",
+    "httpx>=0.28",
 ]
 
-# Heavier deps (anthropic, chromadb, fastapi, pymongo, mcp) were added phase by phase
+# Heavier deps (anthropic, chromadb, fastapi, pymongo, mcp, httpx) were added phase by phase
 # as each was first needed.
 
 [project.scripts]
@@ -34,7 +35,6 @@ dev = [
     "ruff>=0.5,!=0.17.7",  # 0.17.7 ships no macOS arm64 wheel
     "mypy>=1.10",
     "pre-commit>=3.7",
-    "httpx>=0.29.0",
 ]
 # Only for scripts/export_embedder_onnx.py (one-off model export); runtime needs no torch.
 export = [
@@ -78,6 +78,12 @@ files = ["src", "tests", "scripts"]
 module = ["onnxruntime", "onnxruntime.*", "torch", "torch.*", "transformers", "transformers.*",
           "sentence_transformers", "sentence_transformers.*", "rank_bm25", "rank_bm25.*"]
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# The export script subclasses torch.nn.Module, which is Any when the export group isn't
+# installed (CI, default `uv sync`).
+module = ["export_embedder_onnx"]
+disallow_subclassing_any = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

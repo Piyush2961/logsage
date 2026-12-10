@@ -1,0 +1,41 @@
+# API + MongoDB. Chroma runs embedded in the API container (volume `chroma`).
+#
+#   uv run python scripts/export_embedder_onnx.py   # once, on the host (needs the export group)
+#   export ANTHROPIC_API_KEY=sk-ant-...             # optional: cached triages work without it
+#   docker compose up -d --build
+#   curl localhost:8000/health
+#
+# The API is published on 127.0.0.1 only. Set LOGSAGE_API_TOKEN before exposing it further.
+services:
+  api:
+    build: .
+    image: logsage:latest
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - LOGSAGE_MONGO_URL=mongodb://mongo:27017
+      # Passed through from the host only when set there (an empty token would be worse
+      # than none). The model defaults to the one in config.py.
+      - ANTHROPIC_API_KEY
+      - ANTHROPIC_MODEL
+      - LOGSAGE_API_TOKEN
+    volumes:
+      - ./models:/app/models:ro
+      - chroma:/app/.chroma
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  chroma:
+  mongo:

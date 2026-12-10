@@ -1,0 +1,53 @@
+# Triage failed CI runs with LogSage: fetches the failed jobs' logs through the GitHub API,
+# writes the report to the run summary and uploads it as an artifact.
+# Needs the ANTHROPIC_API_KEY secret (skipped without it).
+name: Triage failed CI
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Workflow run id to triage"
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  triage:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      LOGSAGE_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RUN_ID: ${{ inputs.run_id || github.event.workflow_run.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --no-dev
+      - name: triage
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::ANTHROPIC_API_KEY secret not set; skipping triage"
+            exit 0
+          fi
+          uv run logsage triage --source github --run "$RUN_ID" --retrieval none \
+            --out reports/logsage-triage.json
+          {
+            echo "## LogSage triage of run $RUN_ID"
+            echo '```json'
+            jq '.outcome.report' reports/logsage-triage.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logsage-triage
+          path: reports/logsage-triage.json
+          if-no-files-found: ignore

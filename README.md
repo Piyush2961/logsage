@@ -5,11 +5,12 @@ failures with hybrid RAG (ONNX MiniLM embeddings + BM25, fused with RRF), and as
 classify the failure, explain the root cause and suggest a fix. Exposed as a CLI, a FastAPI
 service and an MCP server (Claude Desktop / Claude Code / Cursor).
 
-> Status: **Phase 8**: evaluation harness (accuracy, confusion matrix, evidence grounding,
-> cost and latency, comparing LLM alone, + vector and + hybrid retrieval). Built on the MCP
-> server for Claude Desktop, Claude Code and Cursor, the REST API with triage history and a
-> feedback loop in MongoDB, Claude triage with guardrails, hybrid retrieval (ChromaDB + BM25 +
-> RRF), local ONNX embeddings and log extraction.
+> Status: **Phase 9**: CI integrations (failed Jenkins builds, GitHub Actions runs and
+> Orchestrix runs are fetched and triaged automatically), Docker image + compose, GitHub
+> Actions CI. Built on the evaluation harness, the MCP server for Claude Desktop, Claude Code
+> and Cursor, the REST API with triage history and a feedback loop in MongoDB, Claude triage
+> with guardrails, hybrid retrieval (ChromaDB + BM25 + RRF), local ONNX embeddings and log
+> extraction.
 
 ## Quick start
 
@@ -42,6 +43,14 @@ uv run logsage serve                                        # http://127.0.0.1:8
 # evaluation on your hand-labeled set (format: data/eval/README.md)
 uv run logsage eval --dry-run                               # no API calls: checks data, sizes the run
 uv run logsage eval                                         # writes data/eval/results/latest.md
+
+# fetch a failed run straight from CI and triage it (see "CI integrations")
+uv run logsage triage --source jenkins --run 1300 --job nightly --out triage.json --store
+uv run logsage triage --source github --run 123456789 --repo owner/name
+uv run logsage triage --source orchestrix --run <orchestrix-run-id>
+
+# Docker: API + Mongo (mounts ./models for retrieval)
+docker compose up -d --build
 
 # MCP server over stdio (normally started by Claude Desktop / Claude Code / Cursor, see below)
 uv run logsage mcp
@@ -192,6 +201,42 @@ curl -s localhost:8000/feedback -H 'content-type: application/json' \
   elsewhere without a token. Exposed without a token, anyone could spend API credits and
   write incidents.
 
+## CI integrations, Docker and CI (phase 9)
+
+`logsage triage --source <ci> --run <id>` fetches the failed run's log itself
+(`ingest/sources.py`). Only the failing parts are fetched where the CI system says which parts
+failed, which keeps prompts small.
+
+| Source | Fetches | Config |
+|---|---|---|
+| `jenkins` | `<job>/<build>/consoleText`; folder jobs as `team/app/main` | `LOGSAGE_JENKINS_URL`, `_USER`, `_TOKEN`; `--job` defaults to `$JOB_NAME` |
+| `github` | logs of the failed jobs of a workflow run (all jobs if none failed) | `LOGSAGE_GITHUB_TOKEN` (actions:read); `--repo` defaults to `$GITHUB_REPOSITORY` / `LOGSAGE_GITHUB_REPO` |
+| `orchestrix` | stored output of the run's failed/error/timeout tasks from the Orchestrix controller (`GET /runs/{id}`, `/runs/{id}/tasks/{task}/log`), falling back to the task's `stdout_tail` | `LOGSAGE_ORCHESTRIX_URL` |
+
+`--out FILE` writes the full record as JSON (a CI artifact). `--store` adds it to the MongoDB
+history, so `GET /triage` and the MCP `list_recent_failures` tool show CI failures too.
+
+- **Jenkins.** The [`Jenkinsfile`](Jenkinsfile) is LogSage's own pipeline (lint, mypy, tests).
+  It is also the template for any job: its `post { failure { ... } }` block runs
+  `logsage triage --source jenkins --run $BUILD_NUMBER --out ... --store` and archives the
+  report. Credentials come from the Jenkins credential store, and a triage error never masks
+  the original failure. Agents without uv can run the Docker image instead:
+  `docker run --rm -e LOGSAGE_JENKINS_URL=$JENKINS_URL ... logsage:latest logsage triage ...`.
+- **GitHub Actions.** [`ci.yml`](.github/workflows/ci.yml) runs ruff, mypy and the unit tests
+  (LLM mocked) and builds the Docker image. Its eval job runs only on a manual trigger, because
+  it costs API credits. [`triage.yml`](.github/workflows/triage.yml) triages every failed CI
+  run through the GitHub API and writes the report to the run summary. It needs the
+  `ANTHROPIC_API_KEY` repo secret and is skipped without it.
+- **Orchestrix.** Point `LOGSAGE_ORCHESTRIX_URL` at the controller and triage any run id from
+  `orx status`. Nothing needs to change in Orchestrix.
+- **Docker.** One image runs both the API (default command) and the MCP server
+  (`docker run -i --rm ... logsage:latest logsage mcp`). [`docker-compose.yml`](docker-compose.yml)
+  adds MongoDB. The ONNX embedder isn't baked in, because exporting it needs torch, which the
+  runtime image leaves out. Export it once on the host and compose mounts `./models` read-only.
+  On start the container seeds the knowledge base (idempotent) into the `chroma` volume.
+  Without the model it still triages, just without retrieval. The API is published on
+  127.0.0.1 only.
+
 ## Evaluation (phase 8)
 
 `logsage eval` runs every log in `data/eval/labeled.jsonl` through three setups and reports
@@ -281,6 +326,9 @@ and tell me if we've seen this before."*
 | `LOGSAGE_MAX_PROMPT_TOKENS`, `LOGSAGE_LLM_MAX_RETRIES` | prompt budget (12000) and retries after an invalid report (1) |
 | `LOGSAGE_LLM_EFFORT` | optional `low`…`max` effort; unset uses the model default |
 | `LOGSAGE_LLM_INPUT_USD_PER_MTOK`, `LOGSAGE_LLM_OUTPUT_USD_PER_MTOK` | price overrides for the eval's cost column |
+| `LOGSAGE_JENKINS_URL`, `LOGSAGE_JENKINS_USER`, `LOGSAGE_JENKINS_TOKEN` | Jenkins source (`--source jenkins`) |
+| `LOGSAGE_GITHUB_TOKEN`, `LOGSAGE_GITHUB_REPO` | GitHub Actions source (`--source github`) |
+| `LOGSAGE_ORCHESTRIX_URL` | Orchestrix controller (`--source orchestrix`) |
 | `LOGSAGE_MCP_LOG_ROOTS` | JSON list of folders MCP `log_path` may read from (default `["."]`) |
 | `LOGSAGE_ENABLE_WRITE_TOOLS` | opt-in for the MCP `record_fix` tool (and later GitHub comments) |
 

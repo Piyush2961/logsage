@@ -1,0 +1,11 @@
+.git
+.venv
+.chroma
+models
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.env
+data/eval/results
+tests

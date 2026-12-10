@@ -18,7 +18,9 @@ from logsage.ingest.extractor import extract as extract_log
 if TYPE_CHECKING:
     from logsage.config import Settings
     from logsage.embeddings.onnx_embedder import OnnxEmbedder
+    from logsage.ingest.sources import FetchedLog
     from logsage.llm.client import LLMClient
+    from logsage.models import TriageOutcome, TriageRecord
     from logsage.retrieval.hybrid import HybridRetriever
 
 app = typer.Typer(help="LogSage: GenAI CI-failure triage.", no_args_is_help=True)
@@ -237,10 +239,77 @@ def _parse_meta(pairs: list[str]) -> dict[str, str]:
     return meta
 
 
+def _fetch_log(
+    settings: Settings, source: str, run: str, *, job: str | None, repo: str | None
+) -> FetchedLog:
+    from logsage.ingest.sources import (
+        GitHubActionsSource,
+        JenkinsSource,
+        LogSourceError,
+        OrchestrixSource,
+    )
+
+    try:
+        if source == "jenkins":
+            return JenkinsSource.from_settings(settings).fetch(job or "", run)
+        if source == "github":
+            if not (repo := repo or settings.github_repo):
+                raise LogSourceError("pass --repo owner/name (or set LOGSAGE_GITHUB_REPO)")
+            return GitHubActionsSource.from_settings(settings).fetch(repo, run)
+        if source == "orchestrix":
+            return OrchestrixSource.from_settings(settings).fetch(run)
+    except LogSourceError as exc:
+        raise _fail(str(exc)) from exc
+    raise _fail("--run needs --source jenkins, github or orchestrix")
+
+
+async def _store(settings: Settings, record: TriageRecord) -> None:
+    """Save to the triage history; a storage failure is a warning, not a failed triage."""
+    from pymongo.errors import PyMongoError
+
+    from logsage.service import MEMORY_URL
+    from logsage.storage.mongo import MongoRepository
+
+    if settings.mongo_url == MEMORY_URL:
+        console.print("[yellow]warning:[/] LOGSAGE_MONGO_URL=memory: --store has no effect")
+        return
+    repo = MongoRepository.from_settings(settings)
+    try:
+        await repo.save_triage(record)
+    except PyMongoError as exc:
+        console.print(f"[yellow]warning:[/] not stored: {escape(str(exc))}", highlight=False)
+    finally:
+        await repo.close()
+
+
 @app.command()
 def triage(
-    path: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
-    run_id: Annotated[str | None, typer.Option(help="Run id (default: file name).")] = None,
+    path: Annotated[
+        Path | None,
+        typer.Argument(
+            exists=True, dir_okay=False, readable=True, help="Log file (or use --run instead)."
+        ),
+    ] = None,
+    run: Annotated[
+        str | None,
+        typer.Option(
+            help="Fetch this run from --source: Jenkins build number, GitHub Actions run id "
+            "or Orchestrix run id."
+        ),
+    ] = None,
+    job: Annotated[
+        str | None, typer.Option(envvar="JOB_NAME", help="Jenkins job (default: $JOB_NAME).")
+    ] = None,
+    repo: Annotated[
+        str | None,
+        typer.Option(
+            envvar="GITHUB_REPOSITORY",
+            help="GitHub owner/name (default: $GITHUB_REPOSITORY or LOGSAGE_GITHUB_REPO).",
+        ),
+    ] = None,
+    run_id: Annotated[
+        str | None, typer.Option(help="Run id to report under (default: file name / run).")
+    ] = None,
     source: Annotated[str, typer.Option(help="jenkins, github, orchestrix or file.")] = "file",
     retrieval: Annotated[str, typer.Option(help="hybrid, vector, bm25 or none.")] = "hybrid",
     cache: Annotated[
@@ -250,22 +319,40 @@ def triage(
         list[str] | None, typer.Option(help="Run metadata as key=value (repeatable).")
     ] = None,
     as_json: Annotated[bool, typer.Option("--json", help="Print the report as JSON.")] = False,
+    out: Annotated[
+        Path | None, typer.Option(help="Also write the full record as JSON (CI artifact).")
+    ] = None,
+    store: Annotated[
+        bool, typer.Option(help="Save to the triage history (MongoDB) for the API and MCP tools.")
+    ] = False,
 ) -> None:
     """Triage a failed CI log with Claude, grounded in similar past incidents."""
     import asyncio
+    from datetime import UTC, datetime
 
     import anthropic
 
     from logsage.llm.triage import TriageError, TriageService
-    from logsage.models import Source
+    from logsage.models import Source, TriageRecord
     from logsage.retrieval.hybrid import MODES
 
     if source not in get_args(Source):
         raise _fail(f"--source must be one of {', '.join(get_args(Source))}")
     if retrieval not in (*MODES, "none"):
         raise _fail(f"--retrieval must be one of {', '.join(MODES)}, none")
+    if (path is None) == (run is None):
+        raise _fail("give a log file or --run (one of them)")
     metadata = _parse_meta(meta or [])
     settings = get_settings()
+
+    if run is not None:
+        fetched = _fetch_log(settings, source, run, job=job, repo=repo)
+        raw, default_id = fetched.text, fetched.run_id
+        metadata = {**fetched.metadata, **metadata}
+    else:
+        assert path is not None
+        raw, default_id = path.read_text(encoding="utf-8", errors="replace"), path.stem
+
     use_retriever = retrieval != "none" or cache
     service = TriageService(
         settings,
@@ -273,12 +360,11 @@ def triage(
         retriever=_optional_retriever(settings) if use_retriever else None,
         mode=None if retrieval == "none" else retrieval,  # type: ignore[arg-type]  # checked above
     )
-    raw = path.read_text(encoding="utf-8", errors="replace")
     try:
         outcome = asyncio.run(
             service.triage(
                 raw,
-                run_id=run_id or path.stem,
+                run_id=run_id or default_id,
                 source=source,  # type: ignore[arg-type]  # checked above
                 metadata=metadata,
                 use_cache=cache,
@@ -295,6 +381,22 @@ def triage(
     except anthropic.AnthropicError as exc:  # e.g. no credentials configured
         raise _fail(str(exc)) from exc
 
+    record = TriageRecord(
+        run_id=run_id or default_id,
+        source=source,  # checked above; pydantic validates it too
+        metadata=metadata,
+        outcome=outcome,
+        created_at=datetime.now(UTC),
+    )
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(record.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    if store:
+        asyncio.run(_store(settings, record))
+    _print_outcome(outcome, as_json=as_json)
+
+
+def _print_outcome(outcome: TriageOutcome, *, as_json: bool) -> None:
     report = outcome.report
     if as_json:
         typer.echo(report.model_dump_json(indent=2))

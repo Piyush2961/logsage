@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      eval:
+        description: "Run the paid eval job (needs data/eval/labeled.jsonl and ANTHROPIC_API_KEY)"
+        type: boolean
+        default: false
+      setups:
+        description: "Eval setups"
+        type: string
+        default: "llm,vector,hybrid"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: lint, types, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: ruff
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: mypy
+        run: uv run mypy
+      - name: pytest (LLM mocked, no network)
+        run: uv run pytest -q -m "not integration"
+
+  docker:
+    name: docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: logsage:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # Costs API credits: manual trigger only.
+  eval:
+    name: evaluation (manual, paid)
+    if: github.event_name == 'workflow_dispatch' && inputs.eval
+    needs: checks
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --group export
+      - name: export the embedder and seed the knowledge base
+        run: uv run python scripts/export_embedder_onnx.py && uv run logsage seed
+      - name: dry run (checks the labeled set)
+        run: uv run logsage eval --dry-run --setups "${{ inputs.setups }}"
+      - name: eval
+        run: |
+          uv run logsage eval --setups "${{ inputs.setups }}"
+          cat data/eval/results/latest.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: data/eval/results/
