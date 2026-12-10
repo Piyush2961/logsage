@@ -84,3 +84,24 @@ def test_cli_similarity(monkeypatch: pytest.MonkeyPatch) -> None:
     result = CliRunner().invoke(app, ["similarity", log, log])
     assert result.exit_code == 0, result.output
     assert float(result.output.strip()) == pytest.approx(1.0, abs=1e-4)
+
+
+def test_hybrid_search_on_seeded_kb(embedder: OnnxEmbedder, tmp_path: Path) -> None:
+    """Phase 4 done-when, with the real model: paraphrased queries find the right incident."""
+    from logsage.retrieval.hybrid import HybridRetriever
+    from logsage.retrieval.knowledge_base import load_seed_incidents
+    from logsage.retrieval.vector_store import IncidentStore
+
+    retriever = HybridRetriever(IncidentStore(tmp_path, "model-test", embedder))
+    retriever.add(load_seed_incidents(SAMPLES))
+    expected = {
+        "redis connection refused": "seed-01-orchestrix-redis-connection-refused",
+        "no space left on device": "seed-02-jenkins-disk-full-docker-build",
+        "worker killed out of memory": "seed-04-jenkins-oom-killed-worker",
+        "toomanyrequests docker hub pull limit": "seed-05-github-docker-pull-rate-limit",
+        "address already in use": "seed-11-orchestrix-port-already-in-use",
+        "NullPointerException": "seed-24-jenkins-java-null-pointer",
+    }
+    for query, incident_id in expected.items():
+        top = [h.incident.incident_id for h in retriever.search(query, 3)]
+        assert incident_id in top[:1], (query, top)

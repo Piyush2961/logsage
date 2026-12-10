@@ -12,9 +12,11 @@ dependencies = [
     "onnxruntime>=1.18",
     "tokenizers>=0.19",
     "numpy>=1.26",
+    "chromadb>=1.5.9",
+    "rank-bm25>=0.2.2",
 ]
 
-# Heavier deps are added phase by phase (chromadb, anthropic, motor, fastapi, mcp ...)
+# Heavier deps are added phase by phase (anthropic, motor, fastapi, mcp ...)
 # so the early phases stay quick to install.
 
 [project.scripts]
@@ -68,7 +70,7 @@ files = ["src", "tests", "scripts"]
 [[tool.mypy.overrides]]
 # onnxruntime ships no type hints; the export-group packages may not be installed.
 module = ["onnxruntime", "onnxruntime.*", "torch", "torch.*", "transformers", "transformers.*",
-          "sentence_transformers", "sentence_transformers.*"]
+          "sentence_transformers", "sentence_transformers.*", "rank_bm25", "rank_bm25.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
