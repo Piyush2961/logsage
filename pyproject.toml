@@ -9,9 +9,12 @@ dependencies = [
     "pydantic-settings>=2.3",
     "typer>=0.12",
     "rich>=13.7",
+    "onnxruntime>=1.18",
+    "tokenizers>=0.19",
+    "numpy>=1.26",
 ]
 
-# Heavier deps are added phase by phase (onnxruntime, chromadb, anthropic, motor, fastapi, mcp ...)
+# Heavier deps are added phase by phase (chromadb, anthropic, motor, fastapi, mcp ...)
 # so the early phases stay quick to install.
 
 [project.scripts]
@@ -24,6 +27,14 @@ dev = [
     "ruff>=0.5,!=0.17.7",  # 0.17.7 ships no macOS arm64 wheel
     "mypy>=1.10",
     "pre-commit>=3.7",
+]
+# Only for scripts/export_embedder_onnx.py (one-off model export); runtime needs no torch.
+export = [
+    "onnx>=1.23.2",
+    "onnxscript>=0.7.2",
+    "sentence-transformers>=6.3.0",
+    "torch>=2.15.0",
+    "transformers>=5.27.0",
 ]
 
 [build-system]
@@ -54,6 +65,12 @@ strict = true
 plugins = ["pydantic.mypy"]
 files = ["src", "tests", "scripts"]
 
+[[tool.mypy.overrides]]
+# onnxruntime ships no type hints; the export-group packages may not be installed.
+module = ["onnxruntime", "onnxruntime.*", "torch", "torch.*", "transformers", "transformers.*",
+          "sentence_transformers", "sentence_transformers.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
@@ -61,4 +78,5 @@ asyncio_default_fixture_loop_scope = "function"
 markers = [
     "integration: tests that need real services (Mongo, Claude API, ...)",
     "slow: long-running tests",
+    "model: needs the exported ONNX embedder in models/ (skipped if missing)",
 ]

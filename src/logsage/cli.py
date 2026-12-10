@@ -81,3 +81,30 @@ def extract(
 
 if __name__ == "__main__":
     app()
+
+
+@app.command()
+def similarity(
+    log_a: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+    log_b: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
+) -> None:
+    """Embed the extracted error blocks of two logs and print their cosine similarity."""
+    # Imported lazily so commands that don't embed skip loading onnxruntime.
+    from logsage.embeddings.onnx_embedder import EmbedderNotFoundError, cosine, load_embedder
+
+    settings = get_settings()
+    texts = [
+        extract_log(
+            p.read_text(encoding="utf-8", errors="replace"),
+            context=settings.extract_context_lines,
+            max_lines=settings.extract_max_lines,
+        ).text
+        for p in (log_a, log_b)
+    ]
+    try:
+        embedder = load_embedder(settings)
+    except EmbedderNotFoundError as exc:
+        console.print(f"[red]error:[/] {escape(str(exc))}", highlight=False)
+        raise typer.Exit(1) from exc
+    a, b = embedder.embed(texts)
+    typer.echo(f"{cosine(a, b):.4f}")

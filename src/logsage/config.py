@@ -40,6 +40,8 @@ class Settings(BaseSettings):
 
     # Embeddings / retrieval
     embedder_dir: Path = Path("models/all-MiniLM-L6-v2")
+    embed_max_length: int = Field(default=256, ge=2)  # tokens; MiniLM was trained on 256
+    embed_batch_size: int = Field(default=32, gt=0)
     chroma_dir: Path = Path(".chroma")
     chroma_collection: str = "incidents"
 
