@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from typing import Any
 
 from anthropic.types import Message, MessageParam, ToolResultBlockParam, ToolUseBlock
@@ -121,14 +121,16 @@ class TriageService:
             return None
         return max(resolved, key=lambda i: (i.resolved_at, i.incident_id))
 
-    def similar(self, ex: Extraction) -> list[Incident]:
+    def similar(self, ex: Extraction, *, exclude: Collection[str] = ()) -> list[Incident]:
+        """Top-k similar incidents, skipping ``exclude`` (the eval's leave-one-out)."""
         if self.retriever is None or self.mode is None or self.retriever.store.count() == 0:
             return []
         primary = ex.primary
         assert primary is not None
         query = f"{primary.signature}\n{primary.text}"
-        hits = self.retriever.search(query, self.settings.top_k, mode=self.mode)
-        return [h.incident for h in hits]
+        k = self.settings.top_k
+        hits = self.retriever.search(query, k + len(exclude), mode=self.mode)
+        return [h.incident for h in hits if h.incident.incident_id not in exclude][:k]
 
     def build_prompt(
         self,
@@ -214,7 +216,9 @@ class TriageService:
         source: Source = "file",
         metadata: Mapping[str, str] | None = None,
         use_cache: bool = True,
+        exclude: Collection[str] = (),
     ) -> TriageOutcome:
+        """Triage one log. ``exclude`` hides incidents from the cache and from retrieval."""
         started = time.perf_counter()
         ex = self.extract(raw_log)
         primary = ex.primary
@@ -222,7 +226,8 @@ class TriageService:
         signature = primary.signature
         excerpt = excerpt_of(primary)
 
-        if use_cache and (hit := self.cached_incident(signature)) is not None:
+        hit = self.cached_incident(signature) if use_cache else None
+        if hit is not None and hit.incident_id not in exclude:
             return TriageOutcome(
                 report=self.report_from_incident(hit, ex, run_id=run_id),
                 cached=True,
@@ -235,7 +240,7 @@ class TriageService:
         if self.llm is None:
             raise TriageError("no LLM client configured and no cached fix for this signature")
 
-        incidents = self.similar(ex)
+        incidents = self.similar(ex, exclude=exclude)
         prompt, incidents = self.build_prompt(
             ex, incidents, run_id=run_id, source=source, metadata=metadata or {}
         )

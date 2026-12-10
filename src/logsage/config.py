@@ -14,6 +14,15 @@ from typing import Literal
 from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# USD per million (input, output) tokens, for the eval's cost column. Prompts stay far below
+# Haiku 5.5's 100K-token price tier. Unknown models report no cost unless the
+# LOGSAGE_LLM_*_USD_PER_MTOK overrides are set.
+MODEL_PRICES_USD_PER_MTOK: dict[str, tuple[float, float]] = {
+    "claude-opus-5-5": (4.00, 20.00),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-haiku-5-5": (0.10, 0.50),
+}
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="LOGSAGE_", env_file=".env", extra="ignore")
@@ -33,6 +42,8 @@ class Settings(BaseSettings):
     llm_timeout_s: float = Field(default=120.0, gt=0)
     # None = the model's default effort.
     llm_effort: Literal["low", "medium", "high", "xhigh", "max"] | None = None
+    llm_input_usd_per_mtok: float | None = Field(default=None, ge=0)
+    llm_output_usd_per_mtok: float | None = Field(default=None, ge=0)
 
     # Extraction
     extract_context_lines: int = Field(default=30, ge=0)
@@ -69,6 +80,13 @@ class Settings(BaseSettings):
 
     # Safety: tools that write (record_fix, GitHub comments) are off unless enabled.
     enable_write_tools: bool = False
+
+    def token_prices(self, model: str | None = None) -> tuple[float, float] | None:
+        """USD per million (input, output) tokens for ``model``; ``None`` when unknown."""
+        known = MODEL_PRICES_USD_PER_MTOK.get(model or self.anthropic_model, (None, None))
+        inp = self.llm_input_usd_per_mtok if self.llm_input_usd_per_mtok is not None else known[0]
+        out = self.llm_output_usd_per_mtok if self.llm_output_usd_per_mtok is not None else known[1]
+        return (inp, out) if inp is not None and out is not None else None
 
 
 @lru_cache

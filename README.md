@@ -5,10 +5,11 @@ failures with hybrid RAG (ONNX MiniLM embeddings + BM25, fused with RRF), and as
 classify the failure, explain the root cause and suggest a fix. Exposed as a CLI, a FastAPI
 service and an MCP server (Claude Desktop / Claude Code / Cursor).
 
-> Status: **Phase 7**: MCP server, so Claude Desktop, Claude Code and Cursor can triage logs and
-> search past failures. Built on the REST API with triage history and a feedback loop in MongoDB,
-> Claude triage with guardrails, hybrid retrieval (ChromaDB + BM25 + RRF), local ONNX embeddings
-> and log extraction.
+> Status: **Phase 8**: evaluation harness (accuracy, confusion matrix, evidence grounding,
+> cost and latency, comparing LLM alone, + vector and + hybrid retrieval). Built on the MCP
+> server for Claude Desktop, Claude Code and Cursor, the REST API with triage history and a
+> feedback loop in MongoDB, Claude triage with guardrails, hybrid retrieval (ChromaDB + BM25 +
+> RRF), local ONNX embeddings and log extraction.
 
 ## Quick start
 
@@ -37,6 +38,10 @@ uv run pytest -m integration                                # live Claude + Mong
 # REST API (history in MongoDB; LOGSAGE_MONGO_URL=memory for a throwaway in-process store)
 docker run -d --rm --name logsage-mongo -p 127.0.0.1:27017:27017 mongo:8
 uv run logsage serve                                        # http://127.0.0.1:8000/docs
+
+# evaluation on your hand-labeled set (format: data/eval/README.md)
+uv run logsage eval --dry-run                               # no API calls: checks data, sizes the run
+uv run logsage eval                                         # writes data/eval/results/latest.md
 
 # MCP server over stdio (normally started by Claude Desktop / Claude Code / Cursor, see below)
 uv run logsage mcp
@@ -187,6 +192,27 @@ curl -s localhost:8000/feedback -H 'content-type: application/json' \
   elsewhere without a token. Exposed without a token, anyone could spend API credits and
   write incidents.
 
+## Evaluation (phase 8)
+
+`logsage eval` runs every log in `data/eval/labeled.jsonl` through three setups and reports
+**category accuracy**, a **confusion matrix**, the **evidence-grounding rate** (share of quoted
+lines found verbatim in the log), the share flagged **needs human**, and **latency, tokens and
+cost per triage**. The setups are (a) Claude alone, (b) Claude + vector retrieval and (c) Claude
++ hybrid retrieval; `bm25` is available too.
+
+To keep the comparison honest, the signature cache is off and retrieval is leave-one-out: the
+incident seeded from the same log is hidden, so the knowledge base can't leak the answer.
+Failed triages count as wrong. Details and the labeled-file format are in
+[`data/eval/README.md`](data/eval/README.md). `--dry-run` builds every prompt without calling
+Claude and estimates the cost. Per-model prices live in `config.py` and can be overridden with
+`LOGSAGE_LLM_INPUT_USD_PER_MTOK` / `LOGSAGE_LLM_OUTPUT_USD_PER_MTOK`.
+
+### Results
+
+*Not run yet.* The eval set is hand-labeled on purpose (brief §12) and the run needs an
+Anthropic API key. Once both exist, `uv run logsage eval` writes the table to
+`data/eval/results/latest.md`; paste it here.
+
 ## MCP server (phase 7)
 
 `logsage mcp` runs an MCP server over stdio, built on the official `mcp` SDK (in mcp 2.x,
@@ -254,6 +280,7 @@ and tell me if we've seen this before."*
 | `LOGSAGE_TOP_K`, `LOGSAGE_RRF_K` | results per search (5) and the RRF constant (60) |
 | `LOGSAGE_MAX_PROMPT_TOKENS`, `LOGSAGE_LLM_MAX_RETRIES` | prompt budget (12000) and retries after an invalid report (1) |
 | `LOGSAGE_LLM_EFFORT` | optional `low`…`max` effort; unset uses the model default |
+| `LOGSAGE_LLM_INPUT_USD_PER_MTOK`, `LOGSAGE_LLM_OUTPUT_USD_PER_MTOK` | price overrides for the eval's cost column |
 | `LOGSAGE_MCP_LOG_ROOTS` | JSON list of folders MCP `log_path` may read from (default `["."]`) |
 | `LOGSAGE_ENABLE_WRITE_TOOLS` | opt-in for the MCP `record_fix` tool (and later GitHub comments) |
 

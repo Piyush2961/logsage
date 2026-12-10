@@ -329,6 +329,85 @@ def triage(
     console.print(f"[dim]{escape(footer)} | {outcome.latency_s:.2f}s[/]", highlight=False)
 
 
+@app.command("eval")
+def eval_(
+    labeled: Annotated[
+        Path, typer.Argument(help="Labeled JSONL (see data/eval/README.md).")
+    ] = Path("data/eval/labeled.jsonl"),
+    setups: Annotated[
+        str, typer.Option(help="Comma-separated: llm, vector, bm25, hybrid.")
+    ] = "llm,vector,hybrid",
+    limit: Annotated[int | None, typer.Option(help="Only the first N cases.")] = None,
+    concurrency: Annotated[int, typer.Option(min=1, help="Parallel Claude calls.")] = 4,
+    out: Annotated[Path, typer.Option(help="Where to write the JSON and Markdown report.")] = Path(
+        "data/eval/results"
+    ),
+    dry_run: Annotated[
+        bool, typer.Option(help="Build every prompt and estimate cost; no Claude calls.")
+    ] = False,
+) -> None:
+    """Evaluate triage on a labeled set (accuracy, confusion matrix, grounding, cost, latency)."""
+    import asyncio
+
+    import anthropic
+
+    from logsage.eval import run_eval as ev
+
+    if not labeled.is_file():
+        raise _fail(f"no labeled file at {labeled} (format: data/eval/README.md)")
+    try:
+        cases = ev.load_cases(labeled)[:limit]
+        names = ev.check_setups([s.strip() for s in setups.split(",") if s.strip()])
+    except (ev.EvalDataError, ValueError) as exc:
+        raise _fail(str(exc)) from exc
+    settings = get_settings()
+    needs_kb = any(ev.SETUPS[n] is not None for n in names)
+    retriever = _retriever(settings) if needs_kb else None
+    if retriever is not None and retriever.store.count() == 0:
+        raise _fail("knowledge base is empty: run `logsage seed` first")
+
+    if dry_run:
+        plan = ev.dry_run(cases, settings=settings, retriever=retriever, setups=names)
+        table = Table("log", "signature", *(f"{n} tokens" for n in names), "retrieved (hybrid)")
+        for c in plan:
+            table.add_row(
+                Path(c.log_path).name,
+                c.signature[:50],
+                *(f"{c.prompt_tokens[n]:,}" for n in names),
+                ", ".join(c.retrieved.get("hybrid", [])[:3]),
+            )
+        console.print(table)
+        cost = ev.dry_run_cost(plan, settings)
+        calls = len(plan) * len(names)
+        estimate = "unknown model price" if cost is None else f"about ${cost:.2f}"
+        console.print(
+            f"{len(plan)} cases x {len(names)} setups = {calls} triages; {estimate} "
+            f"(assumes {ev.ASSUMED_OUTPUT_TOKENS:,} output tokens each, no retries)",
+            highlight=False,
+        )
+        return
+
+    try:
+        report = asyncio.run(
+            ev.run_eval(
+                cases,
+                settings=settings,
+                llm=_llm_client(settings),
+                retriever=retriever,
+                setups=names,
+                concurrency=concurrency,
+                labeled_file=str(labeled),
+            )
+        )
+    except anthropic.AuthenticationError as exc:
+        raise _fail("Anthropic authentication failed; set ANTHROPIC_API_KEY") from exc
+    except anthropic.AnthropicError as exc:  # e.g. no credentials configured
+        raise _fail(str(exc)) from exc
+    ev.write_report(report, out)
+    typer.echo(ev.render_markdown(report))
+    console.print(f"[dim]written to {escape(str(out))}/ (latest.md, latest.json)[/]")
+
+
 @app.command()
 def serve(
     host: Annotated[str, typer.Option(help="Bind address.")] = "127.0.0.1",
