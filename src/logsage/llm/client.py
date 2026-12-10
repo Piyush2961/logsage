@@ -13,7 +13,7 @@ import math
 from collections.abc import Sequence
 from typing import Any, Protocol
 
-from anthropic import AsyncAnthropic, omit
+from anthropic import AnthropicError, AsyncAnthropic, omit
 from anthropic.types import Message, MessageParam, ToolParam
 
 from logsage.config import Settings
@@ -99,6 +99,10 @@ def fit_lines(lines: Sequence[str], max_tokens: int) -> list[str]:
     return head + marker + tail[::-1]
 
 
+class LLMNotConfiguredError(AnthropicError):
+    """No Anthropic credentials were found (env var, auth token or `ant auth` profile)."""
+
+
 class LLMClient(Protocol):
     """What the triage loop needs from an LLM: one Messages API call."""
 
@@ -123,6 +127,17 @@ class ClaudeClient:
         self._tool = triage_tool()
 
     async def complete(self, *, system: str, messages: list[MessageParam]) -> Message:
+        try:
+            return await self._create(system, messages)
+        except TypeError as exc:
+            # The SDK reports missing credentials as a TypeError at request time.
+            if "authentication" not in str(exc):
+                raise
+            raise LLMNotConfiguredError(
+                "no Anthropic credentials: set ANTHROPIC_API_KEY (or run `ant auth login`)"
+            ) from exc
+
+    async def _create(self, system: str, messages: list[MessageParam]) -> Message:
         return await self._client.messages.create(
             model=self.model,
             max_tokens=self.max_tokens,

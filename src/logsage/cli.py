@@ -329,5 +329,23 @@ def triage(
     console.print(f"[dim]{escape(footer)} | {outcome.latency_s:.2f}s[/]", highlight=False)
 
 
+@app.command()
+def serve(
+    host: Annotated[str, typer.Option(help="Bind address.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option(help="Port.")] = 8000,
+    reload: Annotated[bool, typer.Option(help="Reload on code changes (dev).")] = False,
+) -> None:
+    """Run the REST API (POST /triage, POST /feedback, GET /incidents)."""
+    import uvicorn
+
+    if host not in ("127.0.0.1", "localhost", "::1") and get_settings().api_token is None:
+        console.print(
+            "[yellow]warning:[/] binding to a non-local address without LOGSAGE_API_TOKEN; "
+            "anyone who can reach it can spend API credits and write incidents",
+            highlight=False,
+        )
+    uvicorn.run("logsage.api:create_app", factory=True, host=host, port=port, reload=reload)
+
+
 if __name__ == "__main__":
     app()

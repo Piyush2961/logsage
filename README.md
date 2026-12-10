@@ -5,7 +5,8 @@ failures with hybrid RAG (ONNX MiniLM embeddings + BM25, fused with RRF), and as
 classify the failure, explain the root cause and suggest a fix. Exposed as a CLI, a FastAPI
 service and an MCP server (Claude Desktop / Claude Code / Cursor).
 
-> Status: **Phase 5**: Claude triage with tool-use structured output and guardrails, on top of
+> Status: **Phase 6**: REST API (FastAPI) with triage history and feedback in MongoDB; feedback
+> with a confirmed fix becomes a knowledge-base incident. Built on Claude triage with guardrails,
 > hybrid retrieval (ChromaDB + BM25 + RRF), local ONNX embeddings and log extraction.
 
 ## Quick start
@@ -30,7 +31,11 @@ uv run logsage search "NullPointerException" --mode bm25 -k 3
 # triage (needs ANTHROPIC_API_KEY unless the signature is a cache hit)
 uv run logsage triage data/sample_logs/01_*.log            # cache hit: no LLM call
 uv run logsage triage data/sample_logs/16_*.log --no-cache --meta branch=main --json
-uv run pytest -m integration                                # live Claude tests
+uv run pytest -m integration                                # live Claude + Mongo tests
+
+# REST API (history in MongoDB; LOGSAGE_MONGO_URL=memory for a throwaway in-process store)
+docker run -d --rm --name logsage-mongo -p 127.0.0.1:27017:27017 mongo:8
+uv run logsage serve                                        # http://127.0.0.1:8000/docs
 ```
 
 ## Log extraction (phase 2)
@@ -139,13 +144,53 @@ and prints a `TriageReport` (`--json` for the raw report).
 - `--retrieval none|vector|bm25|hybrid` selects the retrieval setup, which is what the phase 8
   eval compares.
 
+## REST API and feedback loop (phase 6)
+
+`logsage serve` starts the FastAPI app (OpenAPI docs at `/docs`):
+
+| Method | Path | Does |
+|---|---|---|
+| `POST` | `/triage` | body `{log, run_id, source, metadata, use_cache}` → triages, stores and returns a `TriageRecord` |
+| `GET` | `/triage/{run_id}` | latest stored triage of a run |
+| `GET` | `/triage?since_hours=24&limit=50` | recent triages, newest first |
+| `POST` | `/feedback` | body `{run_id, correct_category, actual_fix?, root_cause?}` → stores the correction |
+| `GET` | `/incidents?category=&limit=` | the knowledge base |
+| `GET` | `/health` | storage status and incident count (no auth) |
+
+```bash
+curl -s localhost:8000/triage -H 'content-type: application/json' \
+  -d "$(jq -n --rawfile log data/sample_logs/02_jenkins_disk_full_docker_build.log \
+        '{log: $log, run_id: "nightly#1300", source: "jenkins"}')"
+curl -s localhost:8000/feedback -H 'content-type: application/json' \
+  -d '{"run_id": "nightly#1300", "correct_category": "infrastructure",
+       "actual_fix": "Enable the nightly docker prune job on build agents."}'
+```
+
+- **Feedback loop.** Feedback with an `actual_fix` becomes a resolved `Incident` (`fb-<run>-<hash>`)
+  built from the run's stored signature and error excerpt. Its root cause defaults to the
+  report's. The next run with the same signature is then a cache hit returning the confirmed
+  fix, since the newest resolved incident wins over older ones such as the seed. Similar runs
+  retrieve it too. Repeated feedback for a run updates the same incident. Feedback without
+  a fix is only stored.
+- **Storage.** `triage_reports` and `feedback` collections, one document per triage and per
+  correction. The brief names `motor`, but motor reached end of life in May 2026, so this uses
+  PyMongo's built-in async client (`AsyncMongoClient`) instead. Incidents stay in Chroma, the
+  knowledge base.
+- **Errors.** No valid report → 422. Run not triaged yet → 404. Claude API failure → 502.
+  Claude not configured, Mongo down or knowledge base missing → 503.
+- **Auth.** Set `LOGSAGE_API_TOKEN` to require `Authorization: Bearer <token>` on every route
+  except `/health`. `logsage serve` binds to 127.0.0.1 by default and warns if you bind it
+  elsewhere without a token. Exposed without a token, anyone could spend API credits and
+  write incidents.
+
 ## Configuration
 
 | Env var | Purpose |
 |---|---|
 | `ANTHROPIC_API_KEY` | Claude API key (env only, never committed) |
 | `ANTHROPIC_MODEL` | Claude model id, switchable without code changes |
-| `LOGSAGE_MONGO_URL`, `LOGSAGE_MONGO_DB` | triage history + feedback |
+| `LOGSAGE_MONGO_URL`, `LOGSAGE_MONGO_DB` | triage history + feedback (`memory` = in-process, lost on exit) |
+| `LOGSAGE_API_TOKEN` | optional bearer token for the REST API |
 | `LOGSAGE_CONFIDENCE_THRESHOLD` | below this, `needs_human=true` |
 | `LOGSAGE_EMBEDDER_DIR` | exported ONNX model dir (default `models/all-MiniLM-L6-v2`) |
 | `LOGSAGE_CHROMA_DIR`, `LOGSAGE_CHROMA_COLLECTION` | knowledge base location (default `.chroma`, `incidents`) |

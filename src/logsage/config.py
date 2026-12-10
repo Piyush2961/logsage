@@ -52,7 +52,10 @@ class Settings(BaseSettings):
 
     # Storage
     mongo_url: str = "mongodb://localhost:27017"
-    mongo_db: str = "logsage"
+    mongo_db: str = "logsage"  # LOGSAGE_MONGO_URL=memory keeps history in process memory
+
+    # REST API: when set, requests must send "Authorization: Bearer <token>".
+    api_token: SecretStr | None = None
 
     # Sources
     jenkins_url: str | None = None

@@ -10,7 +10,7 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from logsage.ingest.extractor import _elide, extract
+from logsage.ingest.extractor import ErrorBlock, _elide, extract
 from logsage.models import Incident
 
 MANIFEST = "manifest.jsonl"
@@ -19,12 +19,17 @@ EXCERPT_MAX_LINES = 40
 SEED_RESOLVED_AT = datetime(2026, 1, 1, tzinfo=UTC)
 
 
+def excerpt_of(block: ErrorBlock, *, max_lines: int = EXCERPT_MAX_LINES) -> str:
+    """An error block as an incident excerpt: at most ``max_lines`` lines."""
+    return "\n".join(_elide(list(block.lines), max_lines))
+
+
 def make_excerpt(raw_log: str, *, max_lines: int = EXCERPT_MAX_LINES) -> tuple[str, str]:
     """``(excerpt, signature)`` from the log's primary error block, at most ``max_lines`` lines."""
     primary = extract(raw_log).primary
     if primary is None:
         raise ValueError("log has no lines to extract")
-    return "\n".join(_elide(list(primary.lines), max_lines)), primary.signature
+    return excerpt_of(primary, max_lines=max_lines), primary.signature
 
 
 def incident_id_for(log_file: str) -> str:

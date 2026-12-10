@@ -60,10 +60,65 @@ class TriageReport(BaseModel):
     needs_human: bool
 
 
+class TriageOutcome(BaseModel):
+    """A report plus how it was produced (for the CLI, the API and the eval)."""
+
+    report: TriageReport
+    cached: bool = False
+    model: str | None = None
+    attempts: int = 0
+    signature: str
+    excerpt: str = ""  # primary error block, kept so feedback can turn it into an Incident
+    retrieved: list[str] = Field(default_factory=list)
+    dropped_evidence: list[str] = Field(default_factory=list)
+    input_tokens: int = 0
+    output_tokens: int = 0
+    latency_s: float = 0.0
+
+
 class Feedback(BaseModel):
     """A human correction to a triage report; a confirmed fix becomes a new Incident."""
 
-    run_id: str
+    run_id: str = Field(min_length=1)
     correct_category: Category
-    actual_fix: str | None = None
-    root_cause: str | None = None
+    actual_fix: str | None = Field(default=None, min_length=1)
+    root_cause: str | None = Field(default=None, min_length=1)
+
+
+# --- storage records and API payloads ---------------------------------------------------------
+
+MAX_LOG_CHARS = 5_000_000
+
+
+class TriageRequest(BaseModel):
+    """``POST /triage`` body: the raw log text plus run identity."""
+
+    log: str = Field(min_length=1, max_length=MAX_LOG_CHARS)
+    run_id: str = Field(min_length=1, max_length=200)
+    source: Source = "file"
+    metadata: dict[str, str] = Field(default_factory=dict)
+    use_cache: bool = True
+
+
+class TriageRecord(BaseModel):
+    """One stored triage of one run (a run may be triaged more than once)."""
+
+    run_id: str
+    source: Source
+    metadata: dict[str, str] = Field(default_factory=dict)
+    outcome: TriageOutcome
+    created_at: datetime
+
+
+class FeedbackRecord(BaseModel):
+    """Stored feedback, with the incident it created (if any)."""
+
+    feedback: Feedback
+    incident_id: str | None = None
+    created_at: datetime
+
+
+class FeedbackResponse(BaseModel):
+    run_id: str
+    stored: bool = True
+    incident_id: str | None = None

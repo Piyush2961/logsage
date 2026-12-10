@@ -18,7 +18,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from anthropic.types import Message, MessageParam, ToolResultBlockParam, ToolUseBlock
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import ValidationError
 
 from logsage.config import Settings
 from logsage.ingest.cleaner import clean_lines
@@ -26,8 +26,9 @@ from logsage.ingest.extractor import Extraction, extract
 from logsage.ingest.signature import pick_main_line
 from logsage.llm.client import LLMClient, estimate_tokens, fit_lines
 from logsage.llm.prompts import SYSTEM_PROMPT, TOOL_NAME, render_user_message
-from logsage.models import Incident, Source, TriageReport
+from logsage.models import Incident, Source, TriageOutcome, TriageReport
 from logsage.retrieval.hybrid import HybridRetriever, Mode
+from logsage.retrieval.knowledge_base import excerpt_of
 
 # Below this many tokens for the log itself, drop incidents to make room.
 MIN_LOG_TOKENS = 1_000
@@ -42,21 +43,6 @@ _REPEAT_RE = re.compile(r" \[×\d+\]$")
 
 class TriageError(RuntimeError):
     """The run could not be triaged (empty log, refusal, or no valid report after retries)."""
-
-
-class TriageOutcome(BaseModel):
-    """A report plus how it was produced (for the CLI, the API and the eval)."""
-
-    report: TriageReport
-    cached: bool = False
-    model: str | None = None
-    attempts: int = 0
-    signature: str
-    retrieved: list[str] = Field(default_factory=list)
-    dropped_evidence: list[str] = Field(default_factory=list)
-    input_tokens: int = 0
-    output_tokens: int = 0
-    latency_s: float = 0.0
 
 
 def _norm(text: str) -> str:
@@ -234,12 +220,14 @@ class TriageService:
         primary = ex.primary
         assert primary is not None
         signature = primary.signature
+        excerpt = excerpt_of(primary)
 
         if use_cache and (hit := self.cached_incident(signature)) is not None:
             return TriageOutcome(
                 report=self.report_from_incident(hit, ex, run_id=run_id),
                 cached=True,
                 signature=signature,
+                excerpt=excerpt,
                 retrieved=[hit.incident_id],
                 latency_s=time.perf_counter() - started,
             )
@@ -318,6 +306,7 @@ class TriageService:
             model=reply.model,
             attempts=attempts,
             signature=signature,
+            excerpt=excerpt,
             retrieved=ids,
             dropped_evidence=dropped,
             input_tokens=input_tokens,

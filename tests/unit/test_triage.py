@@ -406,3 +406,27 @@ def test_cli_triage_reports_failure(cli_llm: FakeLLM) -> None:
     cli_llm.replies.extend([_text("no"), _text("still no")])
     res = CliRunner().invoke(cli.app, ["triage", str(REDIS_LOG), "--retrieval", "none"])
     assert res.exit_code == 1 and "no valid report" in res.output
+
+
+class _NoCredsMessages:
+    async def create(self, **kwargs: Any) -> Message:
+        raise TypeError('"Could not resolve authentication method. Expected one of api_key"')
+
+
+class _BrokenMessages:
+    async def create(self, **kwargs: Any) -> Message:
+        raise TypeError("something else")
+
+
+async def test_missing_credentials_become_a_clear_error() -> None:
+    from logsage.llm.client import LLMNotConfiguredError
+
+    settings = Settings(_env_file=None)
+    fake = _FakeAnthropic()
+    fake.messages = _NoCredsMessages()  # type: ignore[assignment]
+    client = ClaudeClient(settings, client=cast(AsyncAnthropic, fake))
+    with pytest.raises(LLMNotConfiguredError, match="ANTHROPIC_API_KEY"):
+        await client.complete(system="s", messages=[{"role": "user", "content": "hi"}])
+    fake.messages = _BrokenMessages()  # type: ignore[assignment]
+    with pytest.raises(TypeError, match="something else"):
+        await client.complete(system="s", messages=[{"role": "user", "content": "hi"}])
